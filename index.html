@@ -573,25 +573,30 @@
                 </button>
             </div>
 
-            <!-- VISTA 1: ACCESO ADMINISTRADOR SUPABASE -->
+            <!-- VISTA 1: LOGIN SUPERUSUARIO -->
             <div id="master-login-view" class="p-5 sm:p-8 overflow-y-auto custom-scroll flex-1 flex flex-col items-center justify-center bg-slate-50">
                 <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lg p-5 sm:p-6 space-y-4">
                     <div class="text-center space-y-1">
                         <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center mx-auto mb-2">
                             <i data-lucide="key-round" class="w-6 h-6"></i>
                         </div>
-                        <h4 class="font-display font-extrabold text-slate-900 text-base">Acceso de Administrador</h4>
-                        <p class="text-xs text-slate-500">Este panel requiere una cuenta autenticada de Supabase con el rol admin asignado desde un entorno seguro.</p>
+                        <h4 class="font-display font-extrabold text-slate-900 text-base">Inicio de Sesión Master</h4>
+                        <p class="text-xs text-slate-500">Ingrese sus credenciales de superusuario para gestionar docentes, directores y descargar plantillas HTML.</p>
                     </div>
 
-                    <div class="space-y-3">
-                        <button type="button" onclick="abrirModalAuth()" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition cursor-pointer">
-                            Iniciar sesión con Supabase
+                    <form onsubmit="autenticarMaster(event)" class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Usuario Superusuario</label>
+                            <input type="text" id="master-login-user" required autocomplete="off" placeholder="Ingrese usuario..." class="w-full text-sm rounded-xl border-slate-300 border px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña Master</label>
+                            <input type="password" id="master-login-pass" required placeholder="••••••••" class="w-full text-sm rounded-xl border-slate-300 border px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 shadow-sm transition cursor-pointer">
+                            Entrar al Panel Master
                         </button>
-                        <button type="button" onclick="autenticarMaster()" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-slate-950 bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 shadow-sm transition cursor-pointer">
-                            Verificar rol administrador
-                        </button>
-                    </div>
+                    </form>
                 </div>
             </div>
 
@@ -714,6 +719,20 @@
                     </div>
                 </div>
 
+                <!-- Bloque 3: Cambiar Credenciales Master -->
+                <details class="rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                    <summary class="font-bold text-slate-700 cursor-pointer select-none flex items-center gap-1.5">
+                        <i data-lucide="settings" class="w-3.5 h-3.5 text-slate-500"></i>
+                        Cambiar Usuario y Contraseña del Superusuario Master
+                    </summary>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3 pt-3 border-t border-slate-100">
+                        <input type="text" id="master-new-user" placeholder="Nuevo usuario" class="rounded-lg border border-slate-300 px-3 py-2 bg-slate-50 outline-none">
+                        <input type="password" id="master-new-pass" placeholder="Nueva contraseña" class="rounded-lg border border-slate-300 px-3 py-2 bg-slate-50 outline-none">
+                        <button type="button" onclick="actualizarCredencialesMaster()" class="px-3 py-2 rounded-lg font-bold text-white bg-slate-800 hover:bg-slate-900 cursor-pointer">
+                            Actualizar Acceso
+                        </button>
+                    </div>
+                </details>
             </div>
 
             <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex justify-end">
@@ -756,10 +775,10 @@
             </div>
 
             <form id="form-login-supabase" onsubmit="handleLoginSubmit(event)" class="space-y-3 pt-1 border-t border-slate-100">
-                <p class="text-[11px] text-slate-500">Inicia sesión con tu cuenta de Supabase. Los datos se guardan separados por cuenta.</p>
+                <p class="text-[11px] text-slate-500">Opcional: vincular con correo y contraseña de cuenta si lo deseas.</p>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Correo electrónico</label>
-                    <input type="email" id="auth-email" autocomplete="username" required class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="email" id="auth-email" value="maikolkar@gmail.com" required class="w-full text-sm rounded-lg border-slate-300 border px-3 py-2 bg-white outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Contraseña</label>
@@ -1064,44 +1083,21 @@
                     </div>
                 </div>
 
-                <!-- Aviso SQL RLS para separar los datos por cuenta -->
-                <div id="consulta-nube-rls-ayuda" class="rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
+                <!-- Aviso SQL RLS si Supabase devuelve 0 filas por permisos entre navegadores -->
+                <div id="consulta-nube-rls-ayuda" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-2">
                     <p class="font-extrabold flex items-center gap-1.5 text-amber-900">
                         <i data-lucide="shield-alert" class="w-4 h-4 text-amber-700"></i>
-                        Los datos están protegidos por cuenta
+                        ¿Por qué otro navegador ve 0 registros en Supabase?
                     </p>
                     <p class="leading-relaxed">
-                        Cada cuenta solo puede leer y modificar filas cuyo <code class="font-mono bg-amber-100 px-1 rounded">user_id</code> coincide con su sesión. Las sesiones anónimas son independientes por navegador; para acceder desde varios dispositivos, inicia sesión con la misma cuenta.
+                        En Supabase, cada navegador anónimo recibe un <code class="font-mono bg-amber-100 px-1 rounded">auth.uid()</code> distinto. Si tu tabla <code class="font-mono bg-amber-100 px-1 rounded">datos_app</code> tiene una política RLS <code class="font-mono bg-amber-100 px-1 rounded">SELECT</code> con <code class="font-mono bg-amber-100 px-1 rounded">auth.uid() = user_id</code>, Supabase ocultará las filas subidas desde otro navegador.
                     </p>
-                    <p class="font-semibold">Antes de aplicar políticas nuevas, respalda la base de datos y asigna las filas antiguas sin propietario a la cuenta correcta.</p>
-                    <pre class="bg-slate-900 text-emerald-300 p-3 rounded-lg text-[11px] font-mono overflow-x-auto select-all">ALTER TABLE public.datos_app ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.alumnos_principal ENABLE ROW LEVEL SECURITY;
-
-DO $$
-DECLARE politica RECORD;
-BEGIN
-    FOR politica IN
-        SELECT schemaname, tablename, policyname
-        FROM pg_policies
-        WHERE schemaname = 'public'
-          AND tablename IN ('datos_app', 'alumnos_principal')
-    LOOP
-        EXECUTE format('DROP POLICY %I ON %I.%I', politica.policyname, politica.schemaname, politica.tablename);
-    END LOOP;
-END $$;
-
-CREATE POLICY "Lectura propia datos_app" ON public.datos_app FOR SELECT TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Insercion propia datos_app" ON public.datos_app FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Actualizacion propia datos_app" ON public.datos_app FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Eliminacion propia datos_app" ON public.datos_app FOR DELETE TO authenticated USING (auth.uid() = user_id);
-
-CREATE POLICY "Lectura propia alumnos_principal" ON public.alumnos_principal FOR SELECT TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Insercion propia alumnos_principal" ON public.alumnos_principal FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Actualizacion propia alumnos_principal" ON public.alumnos_principal FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Eliminacion propia alumnos_principal" ON public.alumnos_principal FOR DELETE TO authenticated USING (auth.uid() = user_id);
-
-REVOKE ALL ON TABLE public.datos_app, public.alumnos_principal FROM anon;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.datos_app, public.alumnos_principal TO authenticated;</pre>
+                    <p class="font-semibold">Para permitir que cualquier navegador lea los registros de <code class="font-mono bg-amber-100 px-1 rounded">datos_app</code>, ejecuta este SQL en el Editor SQL de Supabase:</p>
+                    <pre class="bg-slate-900 text-emerald-300 p-3 rounded-lg text-[11px] font-mono overflow-x-auto select-all">DROP POLICY IF EXISTS "Lectura compartida datos_app" ON public.datos_app;
+CREATE POLICY "Lectura compartida datos_app"
+ON public.datos_app FOR SELECT
+TO anon, authenticated
+USING (true);</pre>
                 </div>
 
                 <!-- Lista de registros de alumnos encontrados directamente en la BD -->
@@ -2021,7 +2017,7 @@ BATATUY, ESTADO BARINAS.</div>
                     item.className = 'space-y-1.5';
                     item.innerHTML = `
                         <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
-                            <span class="font-bold text-slate-900">${escapeHtml(area.name)}</span>
+                            <span class="font-bold text-slate-900">${area.name}</span>
                             <span class="font-bold text-slate-700 tabular-nums">
                                 MA: <span class="text-emerald-600 font-extrabold">${area.ma}</span>
                                 · CM: <span class="text-amber-600 font-extrabold">${area.cm}</span>
@@ -2055,8 +2051,8 @@ BATATUY, ESTADO BARINAS.</div>
                         const tr = document.createElement('tr');
                         tr.className = 'hover:bg-slate-50/80 transition';
                         tr.innerHTML = `
-                            <td class="py-2.5 px-3 font-bold text-slate-700 align-middle">${escapeHtml(item.areaName)}</td>
-                            <td class="py-2.5 px-3 text-slate-900 font-medium leading-snug align-middle">${escapeHtml(item.indicador)}</td>
+                            <td class="py-2.5 px-3 font-bold text-slate-700 align-middle">${item.areaName}</td>
+                            <td class="py-2.5 px-3 text-slate-900 font-medium leading-snug align-middle">${item.indicador}</td>
                             <td class="py-2.5 px-2 text-center font-extrabold text-emerald-700 bg-emerald-50/40 align-middle">${item.ma}</td>
                             <td class="py-2.5 px-2 text-center font-extrabold text-amber-700 bg-amber-50/40 align-middle">${item.cm}</td>
                             <td class="py-2.5 px-2 text-center font-extrabold text-rose-700 bg-rose-50/40 align-middle">${item.pm}</td>
@@ -2127,16 +2123,22 @@ BATATUY, ESTADO BARINAS.</div>
         // =========================================================================
         // GESTIÓN DE SUPERUSUARIO MASTER Y GENERACIÓN DE HTML DESCARGABLES
         // =========================================================================
+        const MASTER_CREDS_STORAGE_KEY = 'boletin_master_creds_v1';
         const MASTER_HISTORIAL_STORAGE_KEY = 'boletin_master_historial_v1';
+        let masterCredenciales = { usuario: 'maikolkar', clave: 'Motohonda1234##' };
         let masterAutenticado = false;
         let masterHistorialHtml = [];
 
         function cargarConfigMasterStorage() {
             try {
-                localStorage.removeItem('boletin_master_creds_v1');
-            } catch (error) {
-                console.warn('No se pudieron eliminar las credenciales Master locales antiguas.', error);
-            }
+                const rawCreds = localStorage.getItem(MASTER_CREDS_STORAGE_KEY);
+                if (rawCreds) {
+                    const parsed = JSON.parse(rawCreds);
+                    if (parsed && parsed.usuario && parsed.clave) {
+                        masterCredenciales = { usuario: String(parsed.usuario), clave: String(parsed.clave) };
+                    }
+                }
+            } catch (e) {}
             try {
                 const rawHist = localStorage.getItem(MASTER_HISTORIAL_STORAGE_KEY);
                 if (rawHist) {
@@ -2146,12 +2148,46 @@ BATATUY, ESTADO BARINAS.</div>
             } catch (e) {}
         }
 
-        function usuarioTieneRolAdminSupabase() {
-            return Boolean(
-                usuarioSupabaseActual &&
-                !usuarioSupabaseActual.is_anonymous &&
-                usuarioSupabaseActual.app_metadata?.role === 'admin'
-            );
+        async function cargarCredencialesMasterDesdeNube() {
+            if (!supabaseClient) return false;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('master_credenciales')
+                    .select('usuario, clave')
+                    .eq('id', 1)
+                    .maybeSingle();
+                if (!error && data && data.usuario && data.clave) {
+                    masterCredenciales = {
+                        usuario: String(data.usuario).trim(),
+                        clave: String(data.clave).trim()
+                    };
+                    try {
+                        localStorage.setItem(MASTER_CREDS_STORAGE_KEY, JSON.stringify(masterCredenciales));
+                    } catch (e) {}
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function guardarCredencialesMasterEnNube(usuario, clave) {
+            if (!supabaseClient) return false;
+            try {
+                const { error } = await supabaseClient
+                    .from('master_credenciales')
+                    .upsert(
+                        {
+                            id: 1,
+                            usuario: String(usuario).trim(),
+                            clave: String(clave).trim(),
+                            actualizado_en: new Date().toISOString()
+                        },
+                        { onConflict: 'id' }
+                    );
+                return !error;
+            } catch (e) {
+                return false;
+            }
         }
 
         function guardarHistorialMasterStorage() {
@@ -2166,7 +2202,6 @@ BATATUY, ESTADO BARINAS.</div>
             const dashView = document.getElementById('master-dashboard-view');
             const btnLogout = document.getElementById('btn-master-logout');
 
-            masterAutenticado = masterAutenticado && usuarioTieneRolAdminSupabase();
             if (masterAutenticado) {
                 if (loginView) loginView.classList.add('hidden');
                 if (dashView) dashView.classList.remove('hidden');
@@ -2190,13 +2225,14 @@ BATATUY, ESTADO BARINAS.</div>
             }
         }
 
-        function abrirModalMaster() {
+        async function abrirModalMaster() {
             toggleInfoAutorMaster(false);
             actualizarVistaMasterAuth();
             const modal = document.getElementById('modal-master');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             if (window.lucide) lucide.createIcons();
+            await cargarCredencialesMasterDesdeNube();
         }
 
         function cerrarModalMaster() {
@@ -2216,26 +2252,48 @@ BATATUY, ESTADO BARINAS.</div>
             if (window.lucide) lucide.createIcons();
         }
 
-        function autenticarMaster() {
-            if (!usuarioSupabaseActual || usuarioSupabaseActual.is_anonymous) {
-                showToast('Inicia sesión con una cuenta Supabase autorizada como admin.', 'error');
-                abrirModalAuth();
-                return;
+        async function autenticarMaster(event) {
+            if (event) event.preventDefault();
+            const u = (document.getElementById('master-login-user')?.value || '').trim();
+            const p = (document.getElementById('master-login-pass')?.value || '').trim();
+            await cargarCredencialesMasterDesdeNube();
+            if (u === masterCredenciales.usuario && p === masterCredenciales.clave) {
+                masterAutenticado = true;
+                document.getElementById('master-login-user').value = '';
+                document.getElementById('master-login-pass').value = '';
+                actualizarVistaMasterAuth();
+                if (window.lucide) lucide.createIcons();
+                showToast('Acceso Master concedido.');
+            } else {
+                showToast('Usuario o contraseña Master incorrectos.', 'error');
             }
-            if (!usuarioTieneRolAdminSupabase()) {
-                showToast('Esta cuenta no tiene el rol administrador.', 'error');
-                return;
-            }
-            masterAutenticado = true;
-            actualizarVistaMasterAuth();
-            if (window.lucide) lucide.createIcons();
-            showToast('Acceso de administrador concedido.');
         }
 
         function cerrarSesionMaster() {
             masterAutenticado = false;
             actualizarVistaMasterAuth();
             showToast('Sesión Master bloqueada.');
+        }
+
+        async function actualizarCredencialesMaster() {
+            const nuevoU = (document.getElementById('master-new-user')?.value || '').trim();
+            const nuevoP = (document.getElementById('master-new-pass')?.value || '').trim();
+            if (!nuevoU || !nuevoP) {
+                showToast('Complete el nuevo usuario y la nueva contraseña.', 'error');
+                return;
+            }
+            masterCredenciales = { usuario: nuevoU, clave: nuevoP };
+            try {
+                localStorage.setItem(MASTER_CREDS_STORAGE_KEY, JSON.stringify(masterCredenciales));
+            } catch (e) {}
+            const okNube = await guardarCredencialesMasterEnNube(nuevoU, nuevoP);
+            document.getElementById('master-new-user').value = '';
+            document.getElementById('master-new-pass').value = '';
+            if (okNube) {
+                showToast('Credenciales Master actualizadas en la base de datos y navegador.');
+            } else {
+                showToast('Credenciales actualizadas localmente (verifica tabla master_credenciales en Supabase).', 'error', 4500);
+            }
         }
 
         function aplicarDocenteDirectorEnPantalla(docOverride = null, dirOverride = null, gradoOverride = null, secOverride = null) {
@@ -2292,13 +2350,9 @@ BATATUY, ESTADO BARINAS.</div>
 
         function generarCodigoSqlCliente(docente, director, grado, seccion) {
             const { sufijo, tablaDatos, tablaAlumnos } = construirNombresTablasCliente(docente, grado, seccion);
-            const docenteComentarioSql = String(docente).replace(/[\r\n]+/g, ' ');
-            const directorComentarioSql = String(director).replace(/[\r\n]+/g, ' ');
-            const gradoComentarioSql = String(grado || '3').replace(/[\r\n]+/g, ' ');
-            const seccionComentarioSql = String(seccion || 'B').replace(/[\r\n]+/g, ' ');
             return `-- ============================================================================
--- SCRIPT SQL EXCLUSIVO PARA CLIENTE: ${docenteComentarioSql.toUpperCase()}
--- Director(a): ${directorComentarioSql} | Grado/Sección: ${gradoComentarioSql}° "${seccionComentarioSql}"
+-- SCRIPT SQL EXCLUSIVO PARA CLIENTE: ${docente.toUpperCase()}
+-- Director(a): ${director} | Grado/Sección: ${grado || '3'}° "${seccion || 'B'}"
 -- Tabla Principal: public.${tablaDatos}
 -- Tabla Alumnos:   public.${tablaAlumnos}
 -- Ejecutar en: Supabase -> SQL Editor -> New Query -> Run
@@ -2322,7 +2376,7 @@ CREATE INDEX IF NOT EXISTS idx_${tablaDatos}_actualizado_en ON public.${tablaDat
 -- 2. Tabla dedicada exclusivamente a los alumnos de ${docente}
 CREATE TABLE IF NOT EXISTS public.${tablaAlumnos} (
     id TEXT PRIMARY KEY,
-    user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+    user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     apellidos TEXT NOT NULL,
     nombres TEXT NOT NULL,
     sexo TEXT NOT NULL DEFAULT 'F',
@@ -2361,44 +2415,44 @@ CREATE TRIGGER trg_${tablaAlumnos}_actualizado_en
 ALTER TABLE public.${tablaDatos} ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.${tablaAlumnos} ENABLE ROW LEVEL SECURITY;
 
--- 5. Reemplazar todas las políticas anteriores de estas tablas
-DO $$
-DECLARE politica RECORD;
-BEGIN
-    FOR politica IN
-        SELECT schemaname, tablename, policyname
-        FROM pg_policies
-        WHERE schemaname = 'public'
-          AND tablename IN ('${tablaDatos}', '${tablaAlumnos}')
-    LOOP
-        EXECUTE format('DROP POLICY %I ON %I.%I', politica.policyname, politica.schemaname, politica.tablename);
-    END LOOP;
-END $$;
+-- 5. Políticas RLS para ${tablaDatos}
+DROP POLICY IF EXISTS "Lectura compartida ${tablaDatos}" ON public.${tablaDatos};
+CREATE POLICY "Lectura compartida ${tablaDatos}"
+    ON public.${tablaDatos} FOR SELECT TO anon, authenticated USING (true);
 
--- 6. Políticas RLS para ${tablaDatos}
-CREATE POLICY "Lectura propia ${tablaDatos}"
-    ON public.${tablaDatos} FOR SELECT TO authenticated USING (auth.uid() = user_id);
+DROP POLICY IF EXISTS "Insercion propia ${tablaDatos}" ON public.${tablaDatos};
 CREATE POLICY "Insercion propia ${tablaDatos}"
-    ON public.${tablaDatos} FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+    ON public.${tablaDatos} FOR INSERT TO anon, authenticated WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Actualizacion propia ${tablaDatos}" ON public.${tablaDatos};
 CREATE POLICY "Actualizacion propia ${tablaDatos}"
-    ON public.${tablaDatos} FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+    ON public.${tablaDatos} FOR UPDATE TO anon, authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Eliminacion propia ${tablaDatos}" ON public.${tablaDatos};
 CREATE POLICY "Eliminacion propia ${tablaDatos}"
-    ON public.${tablaDatos} FOR DELETE TO authenticated USING (auth.uid() = user_id);
+    ON public.${tablaDatos} FOR DELETE TO anon, authenticated USING (auth.uid() = user_id);
 
--- 7. Políticas RLS para ${tablaAlumnos}
-CREATE POLICY "Lectura propia ${tablaAlumnos}"
-    ON public.${tablaAlumnos} FOR SELECT TO authenticated USING (auth.uid() = user_id);
-CREATE POLICY "Insercion propia ${tablaAlumnos}"
-    ON public.${tablaAlumnos} FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Actualizacion propia ${tablaAlumnos}"
-    ON public.${tablaAlumnos} FOR UPDATE TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Eliminacion propia ${tablaAlumnos}"
-    ON public.${tablaAlumnos} FOR DELETE TO authenticated USING (auth.uid() = user_id);
+-- 6. Políticas RLS para ${tablaAlumnos}
+DROP POLICY IF EXISTS "Lectura compartida ${tablaAlumnos}" ON public.${tablaAlumnos};
+CREATE POLICY "Lectura compartida ${tablaAlumnos}"
+    ON public.${tablaAlumnos} FOR SELECT TO anon, authenticated USING (true);
 
--- 8. Permisos explícitos solo para usuarios autenticados
-REVOKE ALL ON TABLE public.${tablaDatos}, public.${tablaAlumnos} FROM anon;
-GRANT USAGE ON SCHEMA public TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tablaAlumnos} TO authenticated;`;
+DROP POLICY IF EXISTS "Insercion ${tablaAlumnos}" ON public.${tablaAlumnos};
+CREATE POLICY "Insercion ${tablaAlumnos}"
+    ON public.${tablaAlumnos} FOR INSERT TO anon, authenticated WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Actualizacion ${tablaAlumnos}" ON public.${tablaAlumnos};
+CREATE POLICY "Actualizacion ${tablaAlumnos}"
+    ON public.${tablaAlumnos} FOR UPDATE TO anon, authenticated USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Eliminacion ${tablaAlumnos}" ON public.${tablaAlumnos};
+CREATE POLICY "Eliminacion ${tablaAlumnos}"
+    ON public.${tablaAlumnos} FOR DELETE TO anon, authenticated USING (true);
+
+-- 7. Permisos explícitos para anon y authenticated
+GRANT USAGE ON SCHEMA public TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos} TO anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, authenticated;`;
         }
 
         let ultimoSqlGeneradoCliente = { nombreArchivo: 'cliente.sql', codigo: '' };
@@ -2566,11 +2620,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
             });
 
             let htmlFuente = '<!DOCTYPE html>\n' + docClon.outerHTML;
-            const configSegura = JSON.stringify(nuevaConfigObj, null, 12).replace(/</g, '\\u003c');
 
             htmlFuente = htmlFuente.replace(
                 /const MASTER_CONFIG_PREDETERMINADA = \{[\s\S]*?\};/,
-                `const MASTER_CONFIG_PREDETERMINADA = ${configSegura};`
+                `const MASTER_CONFIG_PREDETERMINADA = ${JSON.stringify(nuevaConfigObj, null, 12)};`
             );
 
             return htmlFuente;
@@ -2680,25 +2733,21 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-slate-50';
                 tr.innerHTML = `
-                    <td class="py-2.5 px-3 text-[11px] text-slate-600 whitespace-nowrap">${escapeHtml(reg.fecha)}</td>
-                    <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(reg.docente)}</td>
-                    <td class="py-2.5 px-3 font-semibold text-slate-700">${escapeHtml(reg.director)}</td>
+                    <td class="py-2.5 px-3 text-[11px] text-slate-600 whitespace-nowrap">${reg.fecha}</td>
+                    <td class="py-2.5 px-3 font-bold text-slate-900">${reg.docente}</td>
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">${reg.director}</td>
                     <td class="py-2.5 px-3">
-                        <div class="font-mono text-[11px] font-bold text-blue-800">${escapeHtml(reg.nombreArchivo)}</div>
-                        <div class="text-[10px] font-mono text-emerald-700">BD: ${escapeHtml(reg.tablaDatos || tablaDatos)}</div>
-                        <div class="text-[10px] text-slate-500">${escapeHtml(reg.grado || '3')}° "${escapeHtml(reg.seccion || 'B')}" ${reg.nota ? '· ' + escapeHtml(reg.nota) : ''}</div>
+                        <div class="font-mono text-[11px] font-bold text-blue-800">${reg.nombreArchivo}</div>
+                        <div class="text-[10px] font-mono text-emerald-700">BD: ${reg.tablaDatos || tablaDatos}</div>
+                        <div class="text-[10px] text-slate-500">${reg.grado || '3'}° "${reg.seccion || 'B'}" ${reg.nota ? '· ' + reg.nota : ''}</div>
                     </td>
                     <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button type="button" data-history-action="sql" class="px-2 py-1 rounded text-[11px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 cursor-pointer">SQL</button>
-                        <button type="button" data-history-action="apply" class="px-2 py-1 rounded text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 cursor-pointer">Usar</button>
-                        <button type="button" data-history-action="download" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">HTML</button>
-                        <button type="button" data-history-action="delete" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Borrar</button>
+                        <button type="button" onclick="verSqlDesdeHistorial('${reg.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 border border-amber-300 cursor-pointer">SQL</button>
+                        <button type="button" onclick="aplicarDesdeHistorial('${reg.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 cursor-pointer">Usar</button>
+                        <button type="button" onclick="volverADescargarDesdeHistorial('${reg.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">HTML</button>
+                        <button type="button" onclick="eliminarRegistroHistorialMaster('${reg.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Borrar</button>
                     </td>
                 `;
-                tr.querySelector('[data-history-action="sql"]').addEventListener('click', () => verSqlDesdeHistorial(reg.id));
-                tr.querySelector('[data-history-action="apply"]').addEventListener('click', () => aplicarDesdeHistorial(reg.id));
-                tr.querySelector('[data-history-action="download"]').addEventListener('click', () => volverADescargarDesdeHistorial(reg.id));
-                tr.querySelector('[data-history-action="delete"]').addEventListener('click', () => eliminarRegistroHistorialMaster(reg.id));
                 tbody.appendChild(tr);
             });
         }
@@ -2910,21 +2959,19 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
 
                 row.innerHTML = `
                     <div class="flex items-center gap-3.5 min-w-0">
-                        <input type="checkbox" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-purple-700 focus:ring-purple-600 cursor-pointer shrink-0">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSeleccionAlumnoLote('${alu.id}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-purple-700 focus:ring-purple-600 cursor-pointer shrink-0">
                         <span class="text-xs sm:text-sm font-bold text-slate-500 w-6 shrink-0">${idx + 1}.</span>
                         <div class="min-w-0">
                             <div class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase truncate">
-                                ${escapeHtml((alu.apellidos || '').toUpperCase())}, ${escapeHtml((alu.nombres || '').toUpperCase())}
+                                ${(alu.apellidos || '').toUpperCase()}, ${(alu.nombres || '').toUpperCase()}
                             </div>
                             <div class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
-                                ${escapeHtml(alu.grado || MASTER_CONFIG_PREDETERMINADA.grado || '3')}° "${escapeHtml((alu.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toUpperCase())}" · Rep: ${escapeHtml((alu.repNombre || '-').toUpperCase())}
+                                ${alu.grado || MASTER_CONFIG_PREDETERMINADA.grado || '3'}° "${(alu.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toUpperCase()}" · Rep: ${(alu.repNombre || '-').toUpperCase()}
                             </div>
                         </div>
                     </div>
                     ${badgeHtml}
                 `;
-                const checkbox = row.querySelector('input[type="checkbox"]');
-                checkbox.addEventListener('change', () => toggleSeleccionAlumnoLote(alu.id, checkbox.checked));
                 cont.appendChild(row);
             });
 
@@ -2937,7 +2984,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 return `
                     <tr>
                         <td colspan="5" class="py-6 px-3 text-center text-[10px] text-slate-400 italic">
-                            Sin indicadores cargados para ${escapeHtml(momentoActual)}.
+                            Sin indicadores cargados para ${momentoActual}.
                         </td>
                     </tr>
                 `;
@@ -2951,7 +2998,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                     const trClass = `text-[9.5px] text-slate-950 ${areaIdx > 0 && idx === 0 ? 'area-divider-top' : ''}`;
                     let tdAreaHtml = '';
                     if (idx === 0) {
-                        tdAreaHtml = `<td rowspan="${rowCount}" class="px-1.5 py-1 text-center font-extrabold leading-tight align-middle" style="background-color: ${estilo.accentBg}; border-left: 4px solid ${estilo.badgeColor};">${escapeHtml(area.name)}</td>`;
+                        tdAreaHtml = `<td rowspan="${rowCount}" class="px-1.5 py-1 text-center font-extrabold leading-tight align-middle" style="background-color: ${estilo.accentBg}; border-left: 4px solid ${estilo.badgeColor};">${area.name}</td>`;
                     }
                     const textoInd = limpiarTerminosExcluidos(row.text || '');
                     const celdasNivel = [['MA', '#16a34a'], ['CM', '#facc15'], ['PM', '#ef4444']].map(([lvl, color]) => {
@@ -2964,7 +3011,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                     html += `
                         <tr class="${trClass}" style="background-color: ${estilo.rowTint};">
                             ${tdAreaHtml}
-                            <td class="px-2 py-1 align-middle leading-snug min-h-[21px] h-[21px] font-medium text-slate-900" style="background-color: ${estilo.rowTint};">${escapeHtml(textoInd)}</td>
+                            <td class="px-2 py-1 align-middle leading-snug min-h-[21px] h-[21px] font-medium text-slate-900" style="background-color: ${estilo.rowTint};">${textoInd}</td>
                             ${celdasNivel}
                         </tr>
                     `;
@@ -3189,8 +3236,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
             }
             usuarioSupabaseActual = data.user;
             supabaseEscrituraBloqueadaRLS = false;
-            masterAutenticado = usuarioTieneRolAdminSupabase();
-            actualizarVistaMasterAuth();
             actualizarBadgeSupabase();
             cerrarModalAuth();
             showToast('Sesión iniciada. Sincronizando con datos_app...');
@@ -3209,7 +3254,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 return;
             }
             usuarioSupabaseActual = data.user;
-            masterAutenticado = false;
             actualizarBadgeSupabase();
             await cargarDesdeSupabase();
             await guardarEnSupabase();
@@ -3239,27 +3283,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
             try {
                 const idsActuales = listaAlumnos.map(a => a.id);
                 if (idsActuales.length === 0) {
-                    const { error } = await supabaseClient
-                        .from(tablaAlu)
-                        .delete()
-                        .eq('user_id', usuarioSupabaseActual.id)
-                        .neq('id', '__none__');
-                    if (error) throw error;
+                    await supabaseClient.from(tablaAlu).delete().neq('id', '__none__');
                 } else {
-                    const { data: existentes, error: errorLectura } = await supabaseClient
-                        .from(tablaAlu)
-                        .select('id')
-                        .eq('user_id', usuarioSupabaseActual.id);
-                    if (errorLectura) throw errorLectura;
+                    const { data: existentes } = await supabaseClient.from(tablaAlu).select('id');
                     if (Array.isArray(existentes)) {
                         const aBorrar = existentes.map(r => r.id).filter(id => !idsActuales.includes(id));
                         if (aBorrar.length > 0) {
-                            const { error } = await supabaseClient
-                                .from(tablaAlu)
-                                .delete()
-                                .eq('user_id', usuarioSupabaseActual.id)
-                                .in('id', aBorrar);
-                            if (error) throw error;
+                            await supabaseClient.from(tablaAlu).delete().in('id', aBorrar);
                         }
                     }
                     const filas = listaAlumnos.map(a => ({
@@ -3275,26 +3305,21 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                         rep_telefono: a.repTelefono || '',
                         actualizado_en: new Date().toISOString()
                     }));
-                    const { error } = await supabaseClient
-                        .from(tablaAlu)
-                        .upsert(filas, { onConflict: 'id' });
-                    if (error) throw error;
+                    await supabaseClient.from(tablaAlu).upsert(filas, { onConflict: 'id' });
                 }
                 return true;
-            } catch (error) {
-                ultimoErrorSupabaseTexto = `Tabla "${tablaAlu}": ${error.message || error}`;
+            } catch (e) {
                 return false;
             }
         }
 
         async function cargarAlumnosDesdeTablaDedicada() {
-            if (!supabaseClient || !usuarioSupabaseActual) return null;
+            if (!supabaseClient) return null;
             const tablaAlu = obtenerTablaAlumnosSupabaseActiva();
             try {
                 const { data, error } = await supabaseClient
                     .from(tablaAlu)
                     .select('*')
-                    .eq('user_id', usuarioSupabaseActual.id)
                     .order('apellidos', { ascending: true });
                 if (!error && Array.isArray(data) && data.length > 0) {
                     return data.map(r => ({
@@ -3350,11 +3375,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 );
 
             if (clave === 'boletin_alumnos' && Array.isArray(contenidoObj)) {
-                const alumnosGuardados = await guardarAlumnosEnTablaDedicada(contenidoObj);
-                if (!alumnosGuardados) {
-                    actualizarBadgeSupabase();
-                    return false;
-                }
+                await guardarAlumnosEnTablaDedicada(contenidoObj);
             }
 
             if (error) {
@@ -3375,7 +3396,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
         }
 
         async function cargarDatoApp(clave) {
-            if (!supabaseClient || !usuarioSupabaseActual) return null;
+            if (!supabaseClient) return null;
             const tablaActiva = obtenerTablaSupabaseActiva();
             const slugDoc = obtenerSlugDocenteActual();
             const claveCompartida = `${clave}__${slugDoc}`;
@@ -3391,7 +3412,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 .from(tablaActiva)
                 .select('contenido, actualizado_en')
                 .eq('clave', claveCompartida)
-                .eq('user_id', usuarioSupabaseActual.id)
                 .order('actualizado_en', { ascending: false })
                 .limit(1);
 
@@ -3403,7 +3423,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 .from(tablaActiva)
                 .select('contenido, actualizado_en')
                 .eq('clave', clave)
-                .eq('user_id', usuarioSupabaseActual.id)
                 .order('actualizado_en', { ascending: false })
                 .limit(1);
 
@@ -3733,7 +3752,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 const { data: sessionData } = await supabaseClient.auth.getSession();
                 if (sessionData && sessionData.session && sessionData.session.user) {
                     usuarioSupabaseActual = sessionData.session.user;
-                    masterAutenticado = usuarioTieneRolAdminSupabase();
                     actualizarBadgeSupabase();
                     await cargarDesdeSupabase();
                     return;
@@ -4007,16 +4025,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
             }
         }
 
-        function escapeHtml(value) {
-            return String(value ?? '').replace(/[&<>"']/g, caracter => ({
-                '&': '&amp;',
-                '<': '&lt;',
-                '>': '&gt;',
-                '"': '&quot;',
-                "'": '&#39;'
-            })[caracter]);
-        }
-
         function showToast(mensaje, tipo = 'success', duracionMs = 3200) {
             const toast = document.getElementById('toast-banner');
             const msgEl = document.getElementById('toast-message');
@@ -4168,7 +4176,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 const chip = document.createElement('div');
                 chip.className = 'flex items-start justify-between gap-2 bg-blue-50 border border-blue-200 rounded-lg px-2.5 py-1.5 text-[11px] text-blue-950';
                 chip.innerHTML = `
-                    <span class="leading-snug flex-1">${escapeHtml(texto)}</span>
+                    <span class="leading-snug flex-1">${texto}</span>
                     <button type="button" onclick="quitarApreciacionActiva(${idx})" class="text-rose-600 hover:text-rose-800 font-bold shrink-0 cursor-pointer" title="Quitar">✕</button>
                 `;
                 cont.appendChild(chip);
@@ -4194,7 +4202,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 const chip = document.createElement('div');
                 chip.className = 'flex items-start justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 text-[11px] text-emerald-950';
                 chip.innerHTML = `
-                    <span class="leading-snug flex-1">• ${escapeHtml(texto)}</span>
+                    <span class="leading-snug flex-1">• ${texto}</span>
                     <button type="button" onclick="quitarSugerenciaActiva(${idx})" class="text-rose-600 hover:text-rose-800 font-bold shrink-0 cursor-pointer" title="Quitar">✕</button>
                 `;
                 cont.appendChild(chip);
@@ -4298,7 +4306,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                     const row = document.createElement('div');
                     row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5';
                     row.innerHTML = `
-                        <input type="text" value="${escapeHtml(limpio)}" onchange="editarSugerenciaModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
+                        <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarSugerenciaModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
                         <button type="button" onclick="eliminarSugerenciaModal(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1.5 cursor-pointer" title="Eliminar sugerencia">✕</button>
                     `;
                     contSug.appendChild(row);
@@ -4316,7 +4324,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                     const row = document.createElement('div');
                     row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5';
                     row.innerHTML = `
-                        <input type="text" value="${escapeHtml(limpio)}" onchange="editarApreciacionModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
+                        <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarApreciacionModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
                         <button type="button" onclick="eliminarApreciacionModal(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1.5 cursor-pointer" title="Eliminar apreciación">✕</button>
                     `;
                     contApr.appendChild(row);
@@ -4404,7 +4412,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                         rowsHtml += `
                             <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
                                 <span class="text-[11px] font-bold text-slate-500 w-5">${idx + 1}.</span>
-                                <input type="text" value="${escapeHtml(limpio)}" onchange="editarIndicadorBancoModal('${area.id}', ${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none">
+                                <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarIndicadorBancoModal('${area.id}', ${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none">
                                 <button type="button" onclick="eliminarIndicadorBancoModal('${area.id}', ${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1 cursor-pointer" title="Eliminar indicador">✕</button>
                             </div>
                         `;
@@ -4413,12 +4421,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
 
                 card.innerHTML = `
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-900">${escapeHtml(area.name)}</span>
+                        <span class="text-xs font-extrabold text-slate-900">${area.name}</span>
                         <span class="text-[11px] font-semibold text-slate-500">${lista.length} indicador(es)</span>
                     </div>
                     <div class="space-y-1.5">${rowsHtml}</div>
                     <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                        <input type="text" id="modal-new-ind-${area.id}" placeholder="Agregar nuevo indicador a ${escapeHtml(area.name)}..." class="flex-1 text-xs rounded-lg border-slate-300 border px-2.5 py-1.5 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-amber-500">
+                        <input type="text" id="modal-new-ind-${area.id}" placeholder="Agregar nuevo indicador a ${area.name}..." class="flex-1 text-xs rounded-lg border-slate-300 border px-2.5 py-1.5 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-amber-500">
                         <button type="button" onclick="agregarIndicadorBancoModal('${area.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-amber-700 hover:bg-amber-800 transition shrink-0 cursor-pointer">
                             + Guardar Indicador
                         </button>
@@ -4731,20 +4739,18 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
 
                 tr.innerHTML = `
                     <td class="py-2 px-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
-                    <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(alu.apellidos)}, ${escapeHtml(alu.nombres)}</td>
+                    <td class="py-2 px-3 font-bold text-slate-900">${alu.apellidos}, ${alu.nombres}</td>
                     <td class="py-2 px-2 text-center">${sexoBadge}</td>
-                    <td class="py-2 px-2 text-center font-semibold text-slate-700">${escapeHtml(alu.grado)}° "${escapeHtml(alu.seccion)}"</td>
+                    <td class="py-2 px-2 text-center font-semibold text-slate-700">${alu.grado}° "${alu.seccion}"</td>
                     <td class="py-2 px-3 text-slate-700">
-                        <div class="font-semibold">${escapeHtml(alu.repNombre || '-')}</div>
-                        <div class="text-[10.5px] text-slate-500">C.I.: ${escapeHtml(alu.repCedula || '-')} · Tel.: ${escapeHtml(alu.repTelefono || '-')}</div>
+                        <div class="font-semibold">${alu.repNombre || '-'}</div>
+                        <div class="text-[10.5px] text-slate-500">C.I.: ${alu.repCedula || '-'} · Tel.: ${alu.repTelefono || '-'}</div>
                     </td>
                     <td class="py-2 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button type="button" data-student-action="edit" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">Editar</button>
-                        <button type="button" data-student-action="delete" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Eliminar</button>
+                        <button type="button" onclick="cargarAlumnoEnFormularioModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">Editar</button>
+                        <button type="button" onclick="eliminarAlumnoDesdeModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Eliminar</button>
                     </td>
                 `;
-                tr.querySelector('[data-student-action="edit"]').addEventListener('click', () => cargarAlumnoEnFormularioModal(alu.id));
-                tr.querySelector('[data-student-action="delete"]').addEventListener('click', () => eliminarAlumnoDesdeModal(alu.id));
                 tbody.appendChild(tr);
             });
         }
@@ -5437,9 +5443,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
             const totalAluEl = document.getElementById('consulta-nube-total-alumnos');
             const totalFilasEl = document.getElementById('consulta-nube-total-filas');
             const btnAplicar = document.getElementById('btn-aplicar-alumnos-nube');
+            const rlsAyuda = document.getElementById('consulta-nube-rls-ayuda');
 
             ultimaConsultaNubeAlumnos = [];
             if (btnAplicar) btnAplicar.classList.add('hidden');
+            if (rlsAyuda) rlsAyuda.classList.add('hidden');
 
             if (!supabaseClient) {
                 if (statusEl) statusEl.innerHTML = '<span class="text-rose-700 font-bold">No se pudo inicializar el cliente de Supabase.</span>';
@@ -5457,13 +5465,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 const { data: rows, error } = await supabaseClient
                     .from(tablaActiva)
                     .select('id, user_id, clave, contenido, actualizado_en')
-                    .eq('user_id', uidActual)
                     .order('actualizado_en', { ascending: false })
                     .limit(100);
 
                 if (error) {
                     if (statusEl) {
-                        statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error al consultar ${escapeHtml(tablaActiva)}:</span> ${escapeHtml(error.message)} (Código: ${escapeHtml(error.code || 'N/A')})`;
+                        statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error al consultar ${tablaActiva}:</span> ${error.message} (Código: ${error.code || 'N/A'})`;
                     }
                     if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-rose-600">Error de lectura en Supabase.</td></tr>';
                     return;
@@ -5488,20 +5495,24 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
 
                 if (statusEl) {
                     const horaConsulta = new Date().toLocaleTimeString('es-VE');
-                    statusEl.innerHTML = `Conexión exitosa a <code class="font-mono font-bold text-blue-800">${escapeHtml(SUPABASE_URL)}</code> (${escapeHtml(tablaActiva)}) · <span class="text-slate-500">UID navegador: <code class="font-mono">${escapeHtml(uidActual)}</code></span> · <span class="text-emerald-700 font-bold">Hora: ${escapeHtml(horaConsulta)}</span>`;
+                    statusEl.innerHTML = `Conexión exitosa a <code class="font-mono font-bold text-blue-800">${SUPABASE_URL}</code> (${tablaActiva}) · <span class="text-slate-500">UID navegador: <code class="font-mono">${uidActual}</code></span> · <span class="text-emerald-700 font-bold">Hora: ${horaConsulta}</span>`;
+                }
+
+                if (listaFilas.length === 0 && rlsAyuda) {
+                    rlsAyuda.classList.remove('hidden');
                 }
 
                 if (filasResEl) {
                     if (listaFilas.length === 0) {
-                        filasResEl.innerHTML = `<p class="text-amber-800 font-medium">La consulta devolvió 0 filas en <strong>public.${escapeHtml(tablaActiva)}</strong> para este navegador.</p>`;
+                        filasResEl.innerHTML = `<p class="text-amber-800 font-medium">La consulta devolvió 0 filas en <strong>public.${tablaActiva}</strong> para este navegador.</p>`;
                     } else {
                         filasResEl.innerHTML = listaFilas.map(r => {
                             const fechaFmt = r.actualizado_en ? new Date(r.actualizado_en).toLocaleString('es-VE') : '-';
                             const cantAlu = extraerAlumnosDeContenidoNube(r.clave, r.contenido).length;
                             const extraInfo = cantAlu > 0 ? ` · <strong>${cantAlu} alumno(s)</strong>` : '';
                             return `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                                <span class="font-mono font-bold text-slate-800">${escapeHtml(r.clave || '(sin clave)')}${extraInfo}</span>
-                                <span class="text-slate-500 text-[10.5px]">${escapeHtml(fechaFmt)}</span>
+                                <span class="font-mono font-bold text-slate-800">${r.clave || '(sin clave)'}${extraInfo}</span>
+                                <span class="text-slate-500 text-[10.5px]">${fechaFmt}</span>
                             </div>`;
                         }).join('');
                     }
@@ -5520,11 +5531,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                                 : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800">F</span>';
                             tr.innerHTML = `
                                 <td class="py-2 px-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
-                                <td class="py-2 px-3 font-bold text-slate-900">${escapeHtml(alu.apellidos)}, ${escapeHtml(alu.nombres)}</td>
+                                <td class="py-2 px-3 font-bold text-slate-900">${alu.apellidos}, ${alu.nombres}</td>
                                 <td class="py-2 px-2 text-center">${sexoBadge}</td>
-                                <td class="py-2 px-2 text-center font-semibold text-slate-700">${escapeHtml(alu.grado)}° "${escapeHtml(alu.seccion)}"</td>
-                                <td class="py-2 px-3 text-slate-700">${escapeHtml(alu.repNombre || '-')}</td>
-                                <td class="py-2 px-3 font-mono text-[11px] text-blue-800">${escapeHtml(alu._claveOrigen)}</td>
+                                <td class="py-2 px-2 text-center font-semibold text-slate-700">${alu.grado}° "${alu.seccion}"</td>
+                                <td class="py-2 px-3 text-slate-700">${alu.repNombre || '-'}</td>
+                                <td class="py-2 px-3 font-mono text-[11px] text-blue-800">${alu._claveOrigen}</td>
                             `;
                             tbody.appendChild(tr);
                         });
@@ -5533,7 +5544,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaDatos}, public.${tab
                 }
             } catch (err) {
                 if (statusEl) {
-                    statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error inesperado al consultar la nube:</span> ${escapeHtml(err.message || err)}`;
+                    statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error inesperado al consultar la nube:</span> ${err.message || err}`;
                 }
             }
         }

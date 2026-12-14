@@ -129,10 +129,6 @@
             background: #94a3b8;
         }
 
-        #batch-print-container {
-            display: none;
-        }
-
         @media (max-width: 1023px) {
             button, select, input, textarea {
                 font-size: 16px;
@@ -173,24 +169,9 @@
             #confirm-modal,
             #modal-momentos,
             #modal-alumnos,
-            #modal-consulta-nube,
-            #modal-pdf-lote,
-            #modal-estadisticas {
+            #modal-consulta-nube {
                 display: none !important;
                 visibility: hidden !important;
-            }
-
-            body.printing-batch main {
-                display: none !important;
-            }
-
-            body.printing-batch #batch-print-container {
-                display: block !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 !important;
-                padding: 0 !important;
-                background: #ffffff !important;
             }
 
             main {
@@ -305,14 +286,6 @@
                     <i data-lucide="users" class="w-3.5 h-3.5 text-blue-700"></i>
                     <span>ALUMNOS</span>
                 </button>
-                <button type="button" onclick="abrirModalEstadisticas()" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg text-xs font-bold text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-300 transition cursor-pointer shrink-0" title="Consolidado cualitativo y asistencia por momento pedagógico">
-                    <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-teal-700"></i>
-                    <span>ESTADÍSTICAS</span>
-                </button>
-                <button type="button" onclick="abrirModalPdfLote()" class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-purple-700 hover:bg-purple-800 shadow-sm hover:shadow transition cursor-pointer shrink-0" title="Generar PDF de múltiples estudiantes en un solo lote">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>PDF LOTE</span>
-                </button>
                 <button type="button" onclick="imprimirBoletin()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold text-white bg-blue-700 hover:bg-blue-800 shadow-sm hover:shadow transition cursor-pointer shrink-0">
                     <i data-lucide="printer" class="w-4 h-4"></i>
                     <span>PDF</span>
@@ -337,194 +310,6 @@
     <div id="toast-banner" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden sm:max-w-sm bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5">
         <i id="toast-icon" data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0"></i>
         <span id="toast-message">Acción completada</span>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- MODAL ESTADÍSTICAS Y RENDIMIENTO DEL AULA                                 -->
-    <!-- ========================================================================= -->
-    <div id="modal-estadisticas" class="no-print fixed inset-0 z-[69] hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-5">
-        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-emerald-200 overflow-hidden">
-            <!-- Cabecera verde esmeralda/bosque -->
-            <div class="px-4 sm:px-6 py-4 bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#047857] text-white flex items-center justify-between gap-3 flex-wrap">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 text-emerald-100 flex items-center justify-center shrink-0">
-                        <i data-lucide="bar-chart-2" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase">
-                            ESTADÍSTICAS Y RENDIMIENTO DEL AULA
-                        </h3>
-                        <p class="text-[11px] sm:text-xs text-emerald-100/90 mt-0.5">
-                            Consolidado cualitativo y asistencia por momento pedagógico
-                        </p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2.5">
-                    <select id="est-selector-momento" onchange="cambiarMomentoEstadisticas(this.value)" class="text-xs sm:text-sm font-extrabold rounded-xl border border-white/25 bg-[#022c22]/90 hover:bg-[#022c22] text-white px-3.5 py-2 outline-none focus:ring-2 focus:ring-emerald-300 cursor-pointer">
-                        <option value="I MOMENTO">I MOMENTO</option>
-                        <option value="II MOMENTO">II MOMENTO</option>
-                        <option value="III MOMENTO">III MOMENTO</option>
-                    </select>
-                    <button type="button" onclick="cerrarModalEstadisticas()" class="p-2 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Cerrar">
-                        <i data-lucide="x" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Cuerpo del modal -->
-            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-4 flex-1 bg-slate-50/80">
-                <!-- 4 Tarjetas superiores de métricas clave -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <!-- EVALUADOS -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">EVALUADOS</div>
-                        <div id="est-kpi-evaluados-valor" class="mt-1.5 text-2xl sm:text-[26px] font-black text-blue-700 leading-none">0 / 0</div>
-                        <div id="est-kpi-evaluados-sub" class="mt-2 text-xs text-slate-500 font-medium">0 pendiente(s)</div>
-                    </div>
-
-                    <!-- PROMEDIO ASISTENCIA -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">PROMEDIO ASISTENCIA</div>
-                        <div id="est-kpi-asistencia-valor" class="mt-1.5 text-2xl sm:text-[26px] font-black text-emerald-600 leading-none">0,0%</div>
-                        <div id="est-kpi-asistencia-sub" class="mt-2 text-xs text-slate-500 font-medium">Inasistencia: 0,0%</div>
-                    </div>
-
-                    <!-- META ALCANZADA (MA) -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">META ALCANZADA (MA)</div>
-                        <div id="est-kpi-ma-valor" class="mt-1.5 text-2xl sm:text-[26px] font-black text-emerald-600 leading-none">0,0%</div>
-                        <div id="est-kpi-ma-sub" class="mt-2 text-xs text-slate-500 font-medium">0 marcas MA</div>
-                    </div>
-
-                    <!-- REQUIEREN REFUERZO -->
-                    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs flex flex-col justify-between">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">REQUIEREN REFUERZO</div>
-                        <div id="est-kpi-refuerzo-valor" class="mt-1.5 text-2xl sm:text-[26px] font-black text-rose-600 leading-none">0,0%</div>
-                        <div id="est-kpi-refuerzo-sub" class="mt-2 text-xs text-slate-500 font-medium">0 CM · 0 PM</div>
-                    </div>
-                </div>
-
-                <!-- Tarjeta Distribución de Logros por Área de Formación -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs space-y-4">
-                    <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-900 flex items-center gap-2">
-                        <i data-lucide="layers" class="w-4 h-4 text-emerald-700"></i>
-                        DISTRIBUCIÓN DE LOGROS POR ÁREA DE FORMACIÓN
-                    </h4>
-                    <div id="est-areas-distribucion-container" class="space-y-3.5">
-                        <!-- Barras generadas dinámicamente -->
-                    </div>
-                </div>
-
-                <!-- Tarjeta Indicadores con Mayor Necesidad de Seguimiento / Refuerzo (PM y CM) -->
-                <div class="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-2xs space-y-3">
-                    <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-slate-900 flex items-center gap-2">
-                        <i data-lucide="alert-circle" class="w-4 h-4 text-rose-600"></i>
-                        INDICADORES CON MAYOR NECESIDAD DE SEGUIMIENTO / REFUERZO (PM Y CM)
-                    </h4>
-
-                    <div class="rounded-xl border border-slate-200 overflow-hidden">
-                        <div class="overflow-x-auto custom-scroll">
-                            <table class="w-full text-left border-collapse text-xs min-w-[540px]">
-                                <thead>
-                                    <tr class="border-b border-slate-200 font-extrabold text-slate-800">
-                                        <th class="py-2.5 px-3 bg-slate-100 w-[22%]">Área</th>
-                                        <th class="py-2.5 px-3 bg-slate-100 w-[48%]">Indicador</th>
-                                        <th class="py-2.5 px-2 bg-[#dcfce7] text-emerald-950 text-center w-[10%]">MA</th>
-                                        <th class="py-2.5 px-2 bg-[#fef9c3] text-amber-950 text-center w-[10%]">CM</th>
-                                        <th class="py-2.5 px-2 bg-[#fee2e2] text-rose-950 text-center w-[10%]">PM</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="est-tbody-indicadores" class="divide-y divide-slate-200 bg-white">
-                                    <tr>
-                                        <td colspan="5" class="py-7 px-4 text-center text-xs text-slate-400 font-medium">
-                                            Aún no hay indicadores evaluados en este momento.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pie del modal -->
-            <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2.5 flex-wrap">
-                <button type="button" onclick="exportarResumenEstadisticasCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-950 bg-emerald-100 hover:bg-emerald-200 border border-emerald-300 transition cursor-pointer">
-                    <i data-lucide="download" class="w-4 h-4 text-emerald-800"></i>
-                    <span>Exportar Resumen CSV</span>
-                </button>
-                <button type="button" onclick="cerrarModalEstadisticas()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-800 hover:bg-slate-900 transition cursor-pointer">
-                    Cerrar
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================================================= -->
-    <!-- MODAL IMPRESIÓN / PDF POR LOTE                                            -->
-    <!-- ========================================================================= -->
-    <div id="modal-pdf-lote" class="no-print fixed inset-0 z-[68] hidden items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 sm:p-5">
-        <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-purple-200 overflow-hidden">
-            <!-- Cabecera morada oscura -->
-            <div class="px-4 sm:px-6 py-4 bg-gradient-to-r from-[#3b0764] via-[#4c1d95] to-[#581c87] text-white flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0">
-                        <i data-lucide="printer" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-display font-extrabold text-sm sm:text-base tracking-tight uppercase">
-                            IMPRESIÓN / PDF POR LOTE (<span id="lote-titulo-momento">I MOMENTO</span>)
-                        </h3>
-                        <p class="text-[11px] sm:text-xs text-purple-200/90 mt-0.5">
-                            Genera las 2 hojas carta horizontal de múltiples estudiantes en un solo PDF
-                        </p>
-                    </div>
-                </div>
-                <button type="button" onclick="cerrarModalPdfLote()" class="p-2 rounded-lg text-purple-200 hover:text-white hover:bg-white/10 transition cursor-pointer" title="Cerrar">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <!-- Cuerpo del modal -->
-            <div class="p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5 flex-1 bg-slate-50/70">
-                <!-- Barra de acciones rápidas y contador -->
-                <div class="rounded-xl border border-slate-200 bg-white px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5 shadow-2xs">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="seleccionarSoloEvaluadosLote()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
-                            Solo Evaluados
-                        </button>
-                        <button type="button" onclick="marcarTodosLote(true)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition cursor-pointer">
-                            Marcar Todos
-                        </button>
-                        <button type="button" onclick="marcarTodosLote(false)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
-                            Desmarcar
-                        </button>
-                    </div>
-                    <div id="lote-contador-seleccion" class="text-xs sm:text-sm font-extrabold text-[#6b21a8]">
-                        Seleccionados: 0 (0 hojas)
-                    </div>
-                </div>
-
-                <!-- Lista desplazable de estudiantes -->
-                <div class="rounded-xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
-                    <div id="lote-lista-estudiantes" class="max-h-[360px] overflow-y-auto custom-scroll divide-y divide-slate-200">
-                        <!-- Filas generadas dinámicamente -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- Pie del modal -->
-            <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2.5">
-                <button type="button" onclick="cerrarModalPdfLote()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 transition cursor-pointer">
-                    Cancelar
-                </button>
-                <button type="button" onclick="generarPdfDelLote()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-[#7e22ce] hover:bg-[#6b21a8] shadow-sm transition cursor-pointer">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>Generar PDF del Lote</span>
-                </button>
-            </div>
-        </div>
     </div>
 
     <!-- ========================================================================= -->
@@ -1155,9 +940,6 @@ USING (true);</pre>
         </div>
     </div>
 
-    <!-- Contenedor exclusivo para impresión por lote (2 hojas carta horizontal por estudiante) -->
-    <div id="batch-print-container"></div>
-
     <!-- Contenedor Principal Dividido -->
     <main class="flex-1 max-w-[1650px] w-full mx-auto flex flex-col lg:flex-row">
 
@@ -1750,365 +1532,6 @@ BATATUY, ESTADO BARINAS.</div>
 
     <script>
         // =========================================================================
-        // ESTADÍSTICAS Y RENDIMIENTO DEL AULA POR MOMENTO PEDAGÓGICO
-        // =========================================================================
-        let momentoEstadisticasActivo = 'I MOMENTO';
-        let ultimoConsolidadoEstadisticas = null;
-
-        function formatearPorcentajeComa(num) {
-            const val = Number.isFinite(num) ? num : 0;
-            return val.toFixed(1).replace('.', ',') + '%';
-        }
-
-        function abrirModalEstadisticas() {
-            guardarDatosEnMomentoActual();
-            guardarEvaluacionAlumnoActual();
-            momentoEstadisticasActivo = momentoActual || 'I MOMENTO';
-            const sel = document.getElementById('est-selector-momento');
-            if (sel) sel.value = momentoEstadisticasActivo;
-
-            renderEstadisticasAula(momentoEstadisticasActivo);
-            const modal = document.getElementById('modal-estadisticas');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function cerrarModalEstadisticas() {
-            const modal = document.getElementById('modal-estadisticas');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function cambiarMomentoEstadisticas(nuevoMom) {
-            if (!nuevoMom) return;
-            momentoEstadisticasActivo = nuevoMom;
-            renderEstadisticasAula(momentoEstadisticasActivo);
-        }
-
-        function calcularConsolidadoEstadisticas(mom) {
-            const totalEstudiantes = Array.isArray(alumnosLista) ? alumnosLista.length : 0;
-            let evaluadosCount = 0;
-
-            let sumaHabiles = 0;
-            let sumaAsistencia = 0;
-            let sumaInasistencia = 0;
-            let registrosAsistenciaCount = 0;
-
-            const areasBase = crearAreasBase();
-            const statsPorArea = {};
-            const mapaIndicadores = new Map();
-
-            areasBase.forEach(a => {
-                statsPorArea[a.id] = {
-                    id: a.id,
-                    name: a.name,
-                    ma: 0,
-                    cm: 0,
-                    pm: 0
-                };
-            });
-
-            const alumnoSeleccionadoId = document.getElementById('sel-alumno')?.value || '';
-            const evActualEnPantalla = (mom === momentoActual && alumnoSeleccionadoId)
-                ? (() => {
-                    const marcasPantalla = {};
-                    (areasData || []).forEach((area, aIdx) => {
-                        marcasPantalla[area.id] = {};
-                        (area.rows || []).forEach((r, rIdx) => {
-                            if (r.level) {
-                                const limpio = limpiarTerminosExcluidos(r.text || '');
-                                if (limpio) marcasPantalla[area.id][limpio] = r.level;
-                                marcasPantalla[area.id][`__idx_${rIdx}`] = r.level;
-                            }
-                        });
-                    });
-                    return {
-                        apreciacion: document.getElementById('inp-apreciacion')?.value || '',
-                        apreciacionesItems: [...apreciacionesSeleccionadasActivas],
-                        sugerencias: document.getElementById('inp-sugerencias')?.value || '',
-                        sugerenciasItems: [...sugerenciasSeleccionadasActivas],
-                        habiles: document.getElementById('inp-habiles')?.value || '',
-                        asistencia: document.getElementById('inp-asistencia')?.value || '',
-                        inasistencia: document.getElementById('inp-inasistencia')?.value || '',
-                        marcasPorArea: marcasPantalla
-                    };
-                })()
-                : null;
-
-            const listaAProcesar = totalEstudiantes > 0
-                ? alumnosLista.map(alu => ({
-                    id: alu.id,
-                    ev: (alu.id === alumnoSeleccionadoId && evActualEnPantalla)
-                        ? evActualEnPantalla
-                        : evaluacionesPorAlumnoMomento?.[alu.id]?.[mom]
-                }))
-                : Object.entries(evaluacionesPorAlumnoMomento || {}).map(([id, porMom]) => ({
-                    id,
-                    ev: (id === alumnoSeleccionadoId && evActualEnPantalla) ? evActualEnPantalla : porMom?.[mom]
-                }));
-
-            const indicadoresBancoMom = (bancosPorMomento?.[mom]?.indicadores) || {};
-
-            listaAProcesar.forEach(({ id, ev }) => {
-                if (!ev) return;
-
-                const tieneApr = Array.isArray(ev.apreciacionesItems)
-                    ? ev.apreciacionesItems.length > 0
-                    : Boolean((ev.apreciacion || '').trim());
-                const tieneSug = Array.isArray(ev.sugerenciasItems)
-                    ? ev.sugerenciasItems.length > 0
-                    : Boolean((ev.sugerencias || '').trim());
-                const marcasPorArea = ev.marcasPorArea || {};
-                const tieneMarcas = Object.values(marcasPorArea).some(m => m && Object.keys(m).length > 0);
-
-                const habNum = parseFloat(ev.habiles);
-                const asistNum = parseFloat(ev.asistencia);
-                const inasistNum = parseFloat(ev.inasistencia);
-                const tieneAsist = (!isNaN(habNum) && habNum > 0) || (!isNaN(asistNum) && asistNum > 0) || (!isNaN(inasistNum) && inasistNum > 0);
-
-                if (tieneApr || tieneSug || tieneAsist || tieneMarcas) {
-                    evaluadosCount++;
-                }
-
-                if (!isNaN(habNum) && habNum > 0) {
-                    const asistCalc = !isNaN(asistNum) ? Math.max(0, asistNum) : (!isNaN(inasistNum) ? Math.max(0, habNum - inasistNum) : 0);
-                    const inasistCalc = !isNaN(inasistNum) ? Math.max(0, inasistNum) : Math.max(0, habNum - asistCalc);
-                    sumaHabiles += habNum;
-                    sumaAsistencia += Math.min(habNum, asistCalc);
-                    sumaInasistencia += Math.min(habNum, inasistCalc);
-                    registrosAsistenciaCount++;
-                }
-
-                areasBase.forEach(area => {
-                    const marcasArea = marcasPorArea[area.id] || {};
-                    const listaIndBanco = Array.isArray(indicadoresBancoMom[area.id]) ? indicadoresBancoMom[area.id] : [];
-
-                    const nivelesEncontrados = new Map();
-                    listaIndBanco.forEach((rawTxt, idx) => {
-                        const limpio = limpiarTerminosExcluidos(rawTxt);
-                        const lvl = marcasArea[limpio] || marcasArea[`__idx_${idx}`] || null;
-                        if (lvl && ['MA', 'CM', 'PM'].includes(lvl)) {
-                            nivelesEncontrados.set(limpio || `Indicador ${idx + 1}`, lvl);
-                        }
-                    });
-
-                    Object.entries(marcasArea).forEach(([clave, lvl]) => {
-                        if (clave.startsWith('__idx_')) return;
-                        if (['MA', 'CM', 'PM'].includes(lvl) && !nivelesEncontrados.has(clave)) {
-                            nivelesEncontrados.set(clave, lvl);
-                        }
-                    });
-
-                    nivelesEncontrados.forEach((lvl, textoIndicador) => {
-                        if (lvl === 'MA') statsPorArea[area.id].ma++;
-                        else if (lvl === 'CM') statsPorArea[area.id].cm++;
-                        else if (lvl === 'PM') statsPorArea[area.id].pm++;
-
-                        const keyInd = `${area.id}||${textoIndicador}`;
-                        if (!mapaIndicadores.has(keyInd)) {
-                            mapaIndicadores.set(keyInd, {
-                                areaId: area.id,
-                                areaName: area.name,
-                                indicador: textoIndicador,
-                                ma: 0,
-                                cm: 0,
-                                pm: 0
-                            });
-                        }
-                        const itemInd = mapaIndicadores.get(keyInd);
-                        if (lvl === 'MA') itemInd.ma++;
-                        else if (lvl === 'CM') itemInd.cm++;
-                        else if (lvl === 'PM') itemInd.pm++;
-                    });
-                });
-            });
-
-            const pendientesCount = Math.max(0, totalEstudiantes - evaluadosCount);
-
-            let porcentajeAsistencia = 0;
-            let porcentajeInasistencia = 0;
-            if (sumaHabiles > 0) {
-                porcentajeAsistencia = (sumaAsistencia / sumaHabiles) * 100;
-                porcentajeInasistencia = (sumaInasistencia / sumaHabiles) * 100;
-            }
-
-            let totalMA = 0;
-            let totalCM = 0;
-            let totalPM = 0;
-            Object.values(statsPorArea).forEach(st => {
-                totalMA += st.ma;
-                totalCM += st.cm;
-                totalPM += st.pm;
-            });
-
-            const totalMarcas = totalMA + totalCM + totalPM;
-            const pctMA = totalMarcas > 0 ? (totalMA / totalMarcas) * 100 : 0;
-            const totalRefuerzo = totalCM + totalPM;
-            const pctRefuerzo = totalMarcas > 0 ? (totalRefuerzo / totalMarcas) * 100 : 0;
-
-            const indicadoresOrdenados = Array.from(mapaIndicadores.values())
-                .filter(it => (it.cm + it.pm) > 0 || (it.ma + it.cm + it.pm) > 0)
-                .sort((a, b) => {
-                    const refA = (a.pm * 2) + a.cm;
-                    const refB = (b.pm * 2) + b.cm;
-                    if (refB !== refA) return refB - refA;
-                    if (b.pm !== a.pm) return b.pm - a.pm;
-                    if (b.cm !== a.cm) return b.cm - a.cm;
-                    return b.ma - a.ma;
-                });
-
-            return {
-                momento: mom,
-                totalEstudiantes,
-                evaluadosCount,
-                pendientesCount,
-                porcentajeAsistencia,
-                porcentajeInasistencia,
-                registrosAsistenciaCount,
-                totalMA,
-                totalCM,
-                totalPM,
-                totalMarcas,
-                pctMA,
-                totalRefuerzo,
-                pctRefuerzo,
-                areas: areasBase.map(a => statsPorArea[a.id]),
-                indicadores: indicadoresOrdenados
-            };
-        }
-
-        function renderEstadisticasAula(mom) {
-            const data = calcularConsolidadoEstadisticas(mom);
-            ultimoConsolidadoEstadisticas = data;
-
-            // 1. Actualizar 4 tarjetas superiores
-            const elEvalVal = document.getElementById('est-kpi-evaluados-valor');
-            const elEvalSub = document.getElementById('est-kpi-evaluados-sub');
-            if (elEvalVal) elEvalVal.textContent = `${data.evaluadosCount} / ${data.totalEstudiantes}`;
-            if (elEvalSub) elEvalSub.textContent = `${data.pendientesCount} pendiente(s)`;
-
-            const elAsistVal = document.getElementById('est-kpi-asistencia-valor');
-            const elAsistSub = document.getElementById('est-kpi-asistencia-sub');
-            if (elAsistVal) elAsistVal.textContent = formatearPorcentajeComa(data.porcentajeAsistencia);
-            if (elAsistSub) elAsistSub.textContent = `Inasistencia: ${formatearPorcentajeComa(data.porcentajeInasistencia)}`;
-
-            const elMaVal = document.getElementById('est-kpi-ma-valor');
-            const elMaSub = document.getElementById('est-kpi-ma-sub');
-            if (elMaVal) elMaVal.textContent = formatearPorcentajeComa(data.pctMA);
-            if (elMaSub) elMaSub.textContent = `${data.totalMA} marcas MA`;
-
-            const elRefVal = document.getElementById('est-kpi-refuerzo-valor');
-            const elRefSub = document.getElementById('est-kpi-refuerzo-sub');
-            if (elRefVal) elRefVal.textContent = formatearPorcentajeComa(data.pctRefuerzo);
-            if (elRefSub) elRefSub.textContent = `${data.totalCM} CM · ${data.totalPM} PM`;
-
-            // 2. Actualizar distribución por área de formación
-            const contAreas = document.getElementById('est-areas-distribucion-container');
-            if (contAreas) {
-                contAreas.innerHTML = '';
-                data.areas.forEach(area => {
-                    const totalArea = area.ma + area.cm + area.pm;
-                    const wMa = totalArea > 0 ? (area.ma / totalArea) * 100 : 0;
-                    const wCm = totalArea > 0 ? (area.cm / totalArea) * 100 : 0;
-                    const wPm = totalArea > 0 ? (area.pm / totalArea) * 100 : 0;
-
-                    const item = document.createElement('div');
-                    item.className = 'space-y-1.5';
-                    item.innerHTML = `
-                        <div class="flex items-center justify-between gap-2 text-xs flex-wrap">
-                            <span class="font-bold text-slate-900">${area.name}</span>
-                            <span class="font-bold text-slate-700 tabular-nums">
-                                MA: <span class="text-emerald-600 font-extrabold">${area.ma}</span>
-                                · CM: <span class="text-amber-600 font-extrabold">${area.cm}</span>
-                                · PM: <span class="text-rose-600 font-extrabold">${area.pm}</span>
-                            </span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-200/80 overflow-hidden flex">
-                            <div style="width: ${wMa}%" class="h-full bg-[#16a34a] transition-all duration-300" title="MA: ${area.ma}"></div>
-                            <div style="width: ${wCm}%" class="h-full bg-[#facc15] transition-all duration-300" title="CM: ${area.cm}"></div>
-                            <div style="width: ${wPm}%" class="h-full bg-[#ef4444] transition-all duration-300" title="PM: ${area.pm}"></div>
-                        </div>
-                    `;
-                    contAreas.appendChild(item);
-                });
-            }
-
-            // 3. Actualizar tabla de indicadores con mayor necesidad de seguimiento / refuerzo
-            const tbodyInd = document.getElementById('est-tbody-indicadores');
-            if (tbodyInd) {
-                if (data.totalMarcas === 0 || data.indicadores.length === 0) {
-                    tbodyInd.innerHTML = `
-                        <tr>
-                            <td colspan="5" class="py-7 px-4 text-center text-xs text-slate-400 font-medium">
-                                Aún no hay indicadores evaluados en este momento.
-                            </td>
-                        </tr>
-                    `;
-                } else {
-                    tbodyInd.innerHTML = '';
-                    data.indicadores.forEach(item => {
-                        const tr = document.createElement('tr');
-                        tr.className = 'hover:bg-slate-50/80 transition';
-                        tr.innerHTML = `
-                            <td class="py-2.5 px-3 font-bold text-slate-700 align-middle">${item.areaName}</td>
-                            <td class="py-2.5 px-3 text-slate-900 font-medium leading-snug align-middle">${item.indicador}</td>
-                            <td class="py-2.5 px-2 text-center font-extrabold text-emerald-700 bg-emerald-50/40 align-middle">${item.ma}</td>
-                            <td class="py-2.5 px-2 text-center font-extrabold text-amber-700 bg-amber-50/40 align-middle">${item.cm}</td>
-                            <td class="py-2.5 px-2 text-center font-extrabold text-rose-700 bg-rose-50/40 align-middle">${item.pm}</td>
-                        `;
-                        tbodyInd.appendChild(tr);
-                    });
-                }
-            }
-        }
-
-        function exportarResumenEstadisticasCSV() {
-            const mom = momentoEstadisticasActivo || momentoActual || 'I MOMENTO';
-            const data = calcularConsolidadoEstadisticas(mom);
-
-            const escaparCsv = (val) => {
-                const str = String(val ?? '').replace(/"/g, '""');
-                return `"${str}"`;
-            };
-
-            const lineas = [];
-            lineas.push([escaparCsv('REPORTE ESTADÍSTICO DEL AULA'), escaparCsv(mom)].join(';'));
-            lineas.push([escaparCsv('Docente'), escaparCsv(document.getElementById('inp-docente')?.value || '')].join(';'));
-            lineas.push([escaparCsv('Director(a)'), escaparCsv(document.getElementById('inp-director')?.value || '')].join(';'));
-            lineas.push([escaparCsv('Año Escolar'), escaparCsv(document.getElementById('inp-anio')?.value || '')].join(';'));
-            lineas.push('');
-            lineas.push([escaparCsv('MÉTRICA'), escaparCsv('VALOR'), escaparCsv('DETALLE')].join(';'));
-            lineas.push([escaparCsv('Evaluados'), escaparCsv(`${data.evaluadosCount} / ${data.totalEstudiantes}`), escaparCsv(`${data.pendientesCount} pendiente(s)`)].join(';'));
-            lineas.push([escaparCsv('Promedio Asistencia'), escaparCsv(formatearPorcentajeComa(data.porcentajeAsistencia)), escaparCsv(`Inasistencia: ${formatearPorcentajeComa(data.porcentajeInasistencia)}`)].join(';'));
-            lineas.push([escaparCsv('Meta Alcanzada (MA)'), escaparCsv(formatearPorcentajeComa(data.pctMA)), escaparCsv(`${data.totalMA} marcas MA`)].join(';'));
-            lineas.push([escaparCsv('Requieren Refuerzo (CM + PM)'), escaparCsv(formatearPorcentajeComa(data.pctRefuerzo)), escaparCsv(`${data.totalCM} CM · ${data.totalPM} PM`)].join(';'));
-            lineas.push('');
-            lineas.push([escaparCsv('ÁREA DE FORMACIÓN'), escaparCsv('MA'), escaparCsv('CM'), escaparCsv('PM'), escaparCsv('TOTAL')].join(';'));
-            data.areas.forEach(a => {
-                lineas.push([escaparCsv(a.name), escaparCsv(a.ma), escaparCsv(a.cm), escaparCsv(a.pm), escaparCsv(a.ma + a.cm + a.pm)].join(';'));
-            });
-            lineas.push('');
-            lineas.push([escaparCsv('ÁREA'), escaparCsv('INDICADOR'), escaparCsv('MA'), escaparCsv('CM'), escaparCsv('PM')].join(';'));
-            data.indicadores.forEach(ind => {
-                lineas.push([escaparCsv(ind.areaName), escaparCsv(ind.indicador), escaparCsv(ind.ma), escaparCsv(ind.cm), escaparCsv(ind.pm)].join(';'));
-            });
-
-            const csvContent = '\uFEFF' + lineas.join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const slugMom = mom.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Estadisticas_${slugMom}_${obtenerFechaLocalISO()}.csv`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1200);
-            showToast('Resumen CSV exportado correctamente.');
-        }
-
-        // =========================================================================
         // CONFIGURACIÓN PREDETERMINADA INYECTABLE POR EL PANEL MASTER
         // =========================================================================
         const MASTER_CONFIG_PREDETERMINADA = {
@@ -2561,10 +1984,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
                 'tbody-master-historial',
                 'tbody-consulta-nube-alumnos',
                 'consulta-nube-filas-resumen',
-                'lote-lista-estudiantes',
-                'batch-print-container',
-                'est-areas-distribucion-container',
-                'est-tbody-indicadores',
                 'prev-apreciacion',
                 'prev-sugerencias',
                 'prev-habiles',
@@ -2601,7 +2020,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             const prevDir = docClon.querySelector('#prev-director');
             if (prevDir) prevDir.textContent = director;
 
-            ['modal-master', 'modal-auth', 'confirm-modal', 'modal-momentos', 'modal-alumnos', 'modal-consulta-nube', 'modal-pdf-lote', 'modal-estadisticas'].forEach(mid => {
+            ['modal-master', 'modal-auth', 'confirm-modal', 'modal-momentos', 'modal-alumnos', 'modal-consulta-nube'].forEach(mid => {
                 const m = docClon.querySelector(`#${mid}`);
                 if (m) {
                     m.classList.remove('flex');
@@ -2763,374 +2182,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             document.body.removeChild(a);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
             showToast('Lista de control Master respaldada.');
-        }
-
-        // =========================================================================
-        // PERSISTENCIA DE EVALUACIONES POR ESTUDIANTE Y MOMENTO + PDF POR LOTE
-        // =========================================================================
-        let evaluacionesPorAlumnoMomento = {};
-        let seleccionadosLoteIds = new Set();
-
-        function guardarEvaluacionAlumnoActual() {
-            const alumnoId = document.getElementById('sel-alumno')?.value;
-            if (!alumnoId) return;
-
-            const marcasPorArea = {};
-            (areasData || []).forEach(area => {
-                marcasPorArea[area.id] = {};
-                (area.rows || []).forEach((r, idx) => {
-                    if (r.level) {
-                        const limpio = limpiarTerminosExcluidos(r.text || '');
-                        if (limpio) marcasPorArea[area.id][limpio] = r.level;
-                        marcasPorArea[area.id][`__idx_${idx}`] = r.level;
-                    }
-                });
-            });
-
-            const tieneAlgunDato =
-                apreciacionesSeleccionadasActivas.length > 0 ||
-                sugerenciasSeleccionadasActivas.length > 0 ||
-                (document.getElementById('inp-habiles')?.value || '').trim() !== '' ||
-                (document.getElementById('inp-asistencia')?.value || '').trim() !== '' ||
-                (document.getElementById('inp-inasistencia')?.value || '').trim() !== '' ||
-                Object.values(marcasPorArea).some(m => Object.keys(m).length > 0);
-
-            if (!evaluacionesPorAlumnoMomento[alumnoId]) {
-                evaluacionesPorAlumnoMomento[alumnoId] = {};
-            }
-
-            if (tieneAlgunDato) {
-                evaluacionesPorAlumnoMomento[alumnoId][momentoActual] = {
-                    apreciacion: document.getElementById('inp-apreciacion')?.value || '',
-                    apreciacionesItems: [...apreciacionesSeleccionadasActivas],
-                    sugerencias: document.getElementById('inp-sugerencias')?.value || '',
-                    sugerenciasItems: [...sugerenciasSeleccionadasActivas],
-                    habiles: document.getElementById('inp-habiles')?.value || '',
-                    asistencia: document.getElementById('inp-asistencia')?.value || '',
-                    inasistencia: document.getElementById('inp-inasistencia')?.value || '',
-                    porcentaje: document.getElementById('inp-porcentaje')?.value || '',
-                    marcasPorArea,
-                    actualizadoEn: Date.now()
-                };
-            } else {
-                delete evaluacionesPorAlumnoMomento[alumnoId][momentoActual];
-            }
-        }
-
-        function estaAlumnoEvaluadoEnMomento(alumnoId, mom = momentoActual) {
-            const ev = evaluacionesPorAlumnoMomento?.[alumnoId]?.[mom];
-            if (!ev) return false;
-            const tieneApr = Array.isArray(ev.apreciacionesItems) ? ev.apreciacionesItems.length > 0 : Boolean((ev.apreciacion || '').trim());
-            const tieneSug = Array.isArray(ev.sugerenciasItems) ? ev.sugerenciasItems.length > 0 : Boolean((ev.sugerencias || '').trim());
-            const tieneAsist = Boolean((ev.habiles || '').trim() || (ev.asistencia || '').trim() || (ev.inasistencia || '').trim());
-            const tieneMarcas = ev.marcasPorArea && Object.values(ev.marcasPorArea).some(m => m && Object.keys(m).length > 0);
-            return tieneApr || tieneSug || tieneAsist || tieneMarcas;
-        }
-
-        function cargarEvaluacionGuardadaParaAlumno(alumnoId, mom = momentoActual) {
-            const ev = evaluacionesPorAlumnoMomento?.[alumnoId]?.[mom];
-            if (!momentosStore[mom]) momentosStore[mom] = crearEstadoMomentoVacio(mom);
-            const proyectoActualMom = momentosStore[mom].proyecto || document.getElementById('inp-proyecto')?.value || '';
-
-            if (!ev) {
-                const limpio = crearEstadoMomentoVacio(mom, proyectoActualMom);
-                momentosStore[mom] = limpio;
-                areasData = limpio.areasData;
-                apreciacionesSeleccionadasActivas = [];
-                sugerenciasSeleccionadasActivas = [];
-                document.getElementById('inp-apreciacion').value = '';
-                document.getElementById('inp-sugerencias').value = '';
-                document.getElementById('inp-habiles').value = '';
-                document.getElementById('inp-asistencia').value = '';
-                document.getElementById('inp-inasistencia').value = '';
-                document.getElementById('inp-porcentaje').value = '';
-            } else {
-                const areasRestauradas = construirAreasPredeterminadasParaMomento(mom, ev.marcasPorArea || {});
-                momentosStore[mom] = {
-                    proyecto: proyectoActualMom,
-                    apreciacion: ev.apreciacion || '',
-                    apreciacionesItems: Array.isArray(ev.apreciacionesItems) ? [...ev.apreciacionesItems] : [],
-                    sugerencias: ev.sugerencias || '',
-                    sugerenciasItems: Array.isArray(ev.sugerenciasItems) ? [...ev.sugerenciasItems] : [],
-                    habiles: ev.habiles || '',
-                    asistencia: ev.asistencia || '',
-                    inasistencia: ev.inasistencia || '',
-                    porcentaje: ev.porcentaje || '',
-                    areasData: areasRestauradas
-                };
-                areasData = areasRestauradas;
-                apreciacionesSeleccionadasActivas = [...momentosStore[mom].apreciacionesItems];
-                sugerenciasSeleccionadasActivas = [...momentosStore[mom].sugerenciasItems];
-                document.getElementById('inp-apreciacion').value = momentosStore[mom].apreciacion;
-                document.getElementById('inp-sugerencias').value = momentosStore[mom].sugerencias;
-                document.getElementById('inp-habiles').value = momentosStore[mom].habiles;
-                document.getElementById('inp-asistencia').value = momentosStore[mom].asistencia;
-                document.getElementById('inp-inasistencia').value = momentosStore[mom].inasistencia;
-                document.getElementById('inp-porcentaje').value = momentosStore[mom].porcentaje;
-            }
-
-            renderChipsApreciaciones();
-            renderChipsSugerencias();
-            renderAreasEditor();
-        }
-
-        function abrirModalPdfLote() {
-            guardarEvaluacionAlumnoActual();
-            const tituloMom = document.getElementById('lote-titulo-momento');
-            if (tituloMom) tituloMom.textContent = momentoActual;
-
-            seleccionadosLoteIds = new Set(
-                Array.from(seleccionadosLoteIds).filter(id => alumnosLista.some(a => a.id === id))
-            );
-
-            renderListaPdfLote();
-            const modal = document.getElementById('modal-pdf-lote');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function cerrarModalPdfLote() {
-            const modal = document.getElementById('modal-pdf-lote');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function actualizarContadorLote() {
-            const count = seleccionadosLoteIds.size;
-            const hojas = count * 2;
-            const el = document.getElementById('lote-contador-seleccion');
-            if (el) {
-                el.textContent = `Seleccionados: ${count} (${hojas} hojas)`;
-            }
-        }
-
-        function toggleSeleccionAlumnoLote(alumnoId, checked) {
-            if (checked) {
-                seleccionadosLoteIds.add(alumnoId);
-            } else {
-                seleccionadosLoteIds.delete(alumnoId);
-            }
-            actualizarContadorLote();
-        }
-
-        function seleccionarSoloEvaluadosLote() {
-            seleccionadosLoteIds.clear();
-            alumnosLista.forEach(alu => {
-                if (estaAlumnoEvaluadoEnMomento(alu.id, momentoActual)) {
-                    seleccionadosLoteIds.add(alu.id);
-                }
-            });
-            renderListaPdfLote();
-            if (seleccionadosLoteIds.size === 0) {
-                showToast(`No hay estudiantes evaluados en ${momentoActual} todavía.`, 'error');
-            }
-        }
-
-        function marcarTodosLote(marcar) {
-            seleccionadosLoteIds.clear();
-            if (marcar) {
-                alumnosLista.forEach(alu => seleccionadosLoteIds.add(alu.id));
-            }
-            renderListaPdfLote();
-        }
-
-        function renderListaPdfLote() {
-            const cont = document.getElementById('lote-lista-estudiantes');
-            if (!cont) return;
-
-            if (!Array.isArray(alumnosLista) || alumnosLista.length === 0) {
-                cont.innerHTML = '<div class="py-8 px-4 text-center text-xs text-slate-400">No hay estudiantes registrados todavía. Agrégalos desde el botón ALUMNOS.</div>';
-                actualizarContadorLote();
-                return;
-            }
-
-            cont.innerHTML = '';
-            alumnosLista.forEach((alu, idx) => {
-                const evaluado = estaAlumnoEvaluadoEnMomento(alu.id, momentoActual);
-                const checked = seleccionadosLoteIds.has(alu.id);
-
-                const row = document.createElement('label');
-                row.className = 'flex items-center justify-between gap-3 px-4 py-3 hover:bg-purple-50/40 transition cursor-pointer select-none';
-
-                const badgeHtml = evaluado
-                    ? '<span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">Evaluado</span>'
-                    : '<span class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 shrink-0">Pendiente</span>';
-
-                row.innerHTML = `
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSeleccionAlumnoLote('${alu.id}', this.checked)" class="w-4 h-4 rounded border-slate-300 text-purple-700 focus:ring-purple-600 cursor-pointer shrink-0">
-                        <span class="text-xs sm:text-sm font-bold text-slate-500 w-6 shrink-0">${idx + 1}.</span>
-                        <div class="min-w-0">
-                            <div class="text-xs sm:text-sm font-extrabold text-slate-900 uppercase truncate">
-                                ${(alu.apellidos || '').toUpperCase()}, ${(alu.nombres || '').toUpperCase()}
-                            </div>
-                            <div class="text-[11px] sm:text-xs text-slate-500 truncate mt-0.5">
-                                ${alu.grado || MASTER_CONFIG_PREDETERMINADA.grado || '3'}° "${(alu.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toUpperCase()}" · Rep: ${(alu.repNombre || '-').toUpperCase()}
-                            </div>
-                        </div>
-                    </div>
-                    ${badgeHtml}
-                `;
-                cont.appendChild(row);
-            });
-
-            actualizarContadorLote();
-        }
-
-        function construirTablaIndicadoresParaAreas(areasList) {
-            const areasConFilas = (areasList || []).filter(a => Array.isArray(a.rows) && a.rows.length > 0);
-            if (areasConFilas.length === 0) {
-                return `
-                    <tr>
-                        <td colspan="5" class="py-6 px-3 text-center text-[10px] text-slate-400 italic">
-                            Sin indicadores cargados para ${momentoActual}.
-                        </td>
-                    </tr>
-                `;
-            }
-
-            let html = '';
-            areasConFilas.forEach((area, areaIdx) => {
-                const rowCount = area.rows.length;
-                const estilo = obtenerEstiloArea(area, areaIdx);
-                area.rows.forEach((row, idx) => {
-                    const trClass = `text-[9.5px] text-slate-950 ${areaIdx > 0 && idx === 0 ? 'area-divider-top' : ''}`;
-                    let tdAreaHtml = '';
-                    if (idx === 0) {
-                        tdAreaHtml = `<td rowspan="${rowCount}" class="px-1.5 py-1 text-center font-extrabold leading-tight align-middle" style="background-color: ${estilo.accentBg}; border-left: 4px solid ${estilo.badgeColor};">${area.name}</td>`;
-                    }
-                    const textoInd = limpiarTerminosExcluidos(row.text || '');
-                    const celdasNivel = [['MA', '#16a34a'], ['CM', '#facc15'], ['PM', '#ef4444']].map(([lvl, color]) => {
-                        if (row.level === lvl) {
-                            return `<td class="text-center align-middle font-black text-[9.5px] h-[21px]" style="background-color: ${color}; color: #0f172a;">✓</td>`;
-                        }
-                        return `<td class="text-center align-middle font-black text-[9.5px] h-[21px]" style="background-color: ${estilo.rowTint};"></td>`;
-                    }).join('');
-
-                    html += `
-                        <tr class="${trClass}" style="background-color: ${estilo.rowTint};">
-                            ${tdAreaHtml}
-                            <td class="px-2 py-1 align-middle leading-snug min-h-[21px] h-[21px] font-medium text-slate-900" style="background-color: ${estilo.rowTint};">${textoInd}</td>
-                            ${celdasNivel}
-                        </tr>
-                    `;
-                });
-            });
-            return html;
-        }
-
-        function generarPdfDelLote() {
-            if (seleccionadosLoteIds.size === 0) {
-                showToast('Selecciona al menos un estudiante para generar el PDF del lote.', 'error');
-                return;
-            }
-
-            guardarEvaluacionAlumnoActual();
-
-            const batchContainer = document.getElementById('batch-print-container');
-            const origSheet1 = document.getElementById('sheet-1');
-            const origSheet2 = document.getElementById('sheet-2');
-            if (!batchContainer || !origSheet1 || !origSheet2) return;
-
-            batchContainer.innerHTML = '';
-
-            const proyecto = (document.getElementById('inp-proyecto')?.value || momentosStore[momentoActual]?.proyecto || '').trim();
-            const docente = (document.getElementById('inp-docente')?.value || MASTER_CONFIG_PREDETERMINADA.docente).trim();
-            const director = (document.getElementById('inp-director')?.value || MASTER_CONFIG_PREDETERMINADA.director).trim();
-            const fecha = formatearFechaParaBoletin(document.getElementById('inp-fecha')?.value || '');
-            const anio = document.getElementById('inp-anio')?.value || '';
-            const membrete = document.getElementById('inp-membrete')?.value || '';
-            const lema = document.getElementById('inp-lema')?.value || '“BICENTENARIO DE LA UNIDAD AMERICANA: CONGRESO ANFICTIÓNICO DE PANAMÁ”';
-
-            const alumnosOrdenados = alumnosLista.filter(alu => seleccionadosLoteIds.has(alu.id));
-
-            alumnosOrdenados.forEach(alu => {
-                const ev = evaluacionesPorAlumnoMomento?.[alu.id]?.[momentoActual] || {};
-                const areasAlu = construirAreasPredeterminadasParaMomento(momentoActual, ev.marcasPorArea || {});
-
-                const frame1 = document.createElement('div');
-                frame1.className = 'sheet-scale-frame';
-                const s1 = origSheet1.cloneNode(true);
-                s1.removeAttribute('id');
-                s1.style.transform = '';
-                s1.style.transformOrigin = '';
-
-                const setTxt = (root, id, val) => {
-                    const el = root.querySelector(`#${id}`);
-                    if (el) {
-                        el.removeAttribute('id');
-                        el.textContent = val;
-                    }
-                };
-
-                setTxt(s1, 'prev-momento', momentoActual);
-                setTxt(s1, 'prev-asist-momento', momentoActual);
-                setTxt(s1, 'prev-anio', anio);
-                setTxt(s1, 'prev-alumno', `${(alu.apellidos || '').toUpperCase()}, ${(alu.nombres || '').toUpperCase()}`);
-                setTxt(s1, 'prev-grado', alu.grado || '');
-                setTxt(s1, 'prev-seccion', (alu.seccion || '').toUpperCase());
-                setTxt(s1, 'prev-representante', (alu.repNombre || '').toUpperCase());
-                setTxt(s1, 'prev-docente', docente);
-                setTxt(s1, 'prev-fecha', fecha);
-                setTxt(s1, 'prev-director', director);
-                setTxt(s1, 'prev-apreciacion', ev.apreciacion || '');
-                setTxt(s1, 'prev-sugerencias', ev.sugerencias || '');
-                setTxt(s1, 'prev-habiles', ev.habiles || '');
-                setTxt(s1, 'prev-asistencia', ev.asistencia || '');
-                setTxt(s1, 'prev-inasistencia', ev.inasistencia || '');
-                setTxt(s1, 'prev-porcentaje', ev.porcentaje || '');
-                setTxt(s1, 'prev-membrete', membrete);
-
-                const proyEl = s1.querySelector('#prev-proyecto');
-                if (proyEl) {
-                    proyEl.removeAttribute('id');
-                    if (proyecto) {
-                        proyEl.textContent = `“${proyecto}”`;
-                        proyEl.className = 'mt-1 px-3 min-h-[30px] text-[10px] font-bold text-slate-900 flex items-center justify-center border-b border-slate-800';
-                    } else {
-                        proyEl.textContent = '“_______________________________________________________”';
-                        proyEl.className = 'mt-1 px-3 min-h-[30px] text-[10px] font-semibold text-slate-800 italic flex items-center justify-center border-b border-dotted border-slate-400';
-                    }
-                }
-
-                s1.querySelectorAll('.prev-lema-text').forEach(el => { el.textContent = lema; });
-                s1.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-                frame1.appendChild(s1);
-
-                const frame2 = document.createElement('div');
-                frame2.className = 'sheet-scale-frame';
-                const s2 = origSheet2.cloneNode(true);
-                s2.removeAttribute('id');
-                s2.style.transform = '';
-                s2.style.transformOrigin = '';
-
-                const tbodyEl = s2.querySelector('#prev-indicators-tbody');
-                if (tbodyEl) {
-                    tbodyEl.removeAttribute('id');
-                    tbodyEl.innerHTML = construirTablaIndicadoresParaAreas(areasAlu);
-                }
-                s2.querySelectorAll('.prev-lema-text').forEach(el => { el.textContent = lema; });
-                s2.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-                frame2.appendChild(s2);
-
-                batchContainer.appendChild(frame1);
-                batchContainer.appendChild(frame2);
-            });
-
-            cerrarModalPdfLote();
-            document.body.classList.add('printing-batch');
-
-            const limpiarImpresionLote = () => {
-                document.body.classList.remove('printing-batch');
-                batchContainer.innerHTML = '';
-                window.removeEventListener('afterprint', limpiarImpresionLote);
-            };
-            window.addEventListener('afterprint', limpiarImpresionLote);
-
-            setTimeout(() => {
-                window.print();
-            }, 120);
         }
 
         // =========================================================================
@@ -3435,11 +2486,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
 
         function construirPayloadEstado() {
             guardarDatosEnMomentoActual();
-            guardarEvaluacionAlumnoActual();
             return {
                 momentoActual,
                 momentosStore,
-                evaluacionesPorAlumnoMomento,
                 anio: document.getElementById('inp-anio').value,
                 alumnoId: document.getElementById('sel-alumno').value,
                 sexoActual,
@@ -3469,7 +2518,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             if (Array.isArray(listaAlu) && listaAlu.length > 0) return true;
             if (!payload || typeof payload !== 'object') return false;
             if (payload.alumno && String(payload.alumno).trim()) return true;
-            if (payload.evaluacionesPorAlumnoMomento && Object.keys(payload.evaluacionesPorAlumnoMomento).length > 0) return true;
             const bancos = payload.momentosStore || {};
             for (const mom of Object.keys(bancos)) {
                 const m = bancos[mom];
@@ -3685,12 +2733,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
 
             const remEstado = await cargarDatoApp('boletin_estado');
             if (remEstado && typeof remEstado === 'object') {
-                if (remEstado.evaluacionesPorAlumnoMomento && typeof remEstado.evaluacionesPorAlumnoMomento === 'object') {
-                    evaluacionesPorAlumnoMomento = {
-                        ...evaluacionesPorAlumnoMomento,
-                        ...remEstado.evaluacionesPorAlumnoMomento
-                    };
-                }
                 const proyGuardados = {
                     'I MOMENTO': momentosStore['I MOMENTO']?.proyecto || '',
                     'II MOMENTO': momentosStore['II MOMENTO']?.proyecto || '',
@@ -4116,40 +3158,33 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             document.getElementById('inp-momento').value = mom;
             document.getElementById('inp-proyecto').value = st.proyecto || '';
 
-            const alumnoIdActivo = document.getElementById('sel-alumno')?.value;
-            if (alumnoIdActivo) {
-                cargarEvaluacionGuardadaParaAlumno(alumnoIdActivo, mom);
-            } else {
-                apreciacionesSeleccionadasActivas = Array.isArray(st.apreciacionesItems)
-                    ? [...st.apreciacionesItems]
-                    : (st.apreciacion ? [st.apreciacion] : []);
-                sugerenciasSeleccionadasActivas = Array.isArray(st.sugerenciasItems)
-                    ? [...st.sugerenciasItems]
-                    : (st.sugerencias ? st.sugerencias.split('\n').filter(Boolean) : []);
+            apreciacionesSeleccionadasActivas = Array.isArray(st.apreciacionesItems)
+                ? [...st.apreciacionesItems]
+                : (st.apreciacion ? [st.apreciacion] : []);
+            sugerenciasSeleccionadasActivas = Array.isArray(st.sugerenciasItems)
+                ? [...st.sugerenciasItems]
+                : (st.sugerencias ? st.sugerencias.split('\n').filter(Boolean) : []);
 
-                document.getElementById('inp-apreciacion').value = apreciacionesSeleccionadasActivas.join('\n');
-                document.getElementById('inp-sugerencias').value = sugerenciasSeleccionadasActivas.join('\n');
+            document.getElementById('inp-apreciacion').value = apreciacionesSeleccionadasActivas.join('\n');
+            document.getElementById('inp-sugerencias').value = sugerenciasSeleccionadasActivas.join('\n');
 
-                document.getElementById('inp-habiles').value = st.habiles || '';
-                document.getElementById('inp-asistencia').value = st.asistencia || '';
-                document.getElementById('inp-inasistencia').value = st.inasistencia || '';
-                document.getElementById('inp-porcentaje').value = st.porcentaje || '';
+            document.getElementById('inp-habiles').value = st.habiles || '';
+            document.getElementById('inp-asistencia').value = st.asistencia || '';
+            document.getElementById('inp-inasistencia').value = st.inasistencia || '';
+            document.getElementById('inp-porcentaje').value = st.porcentaje || '';
 
-                renderChipsApreciaciones();
-                renderChipsSugerencias();
-                renderAreasEditor();
-            }
-
+            renderChipsApreciaciones();
+            renderChipsSugerencias();
             renderSelectApreciaciones();
             renderSelectSugerencias();
             actualizarBotonesMomentosUI();
+            renderAreasEditor();
             updatePreview();
         }
 
         function cambiarMomento(nuevoMomento) {
             if (!nuevoMomento) return;
             guardarDatosEnMomentoActual();
-            guardarEvaluacionAlumnoActual();
             cargarDatosDeMomento(nuevoMomento);
         }
 
@@ -4229,359 +3264,254 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             modal.classList.add('flex');
             seleccionarMomentoEnModal(momentoModalActivo);
             if (window.lucide) lucide.createIcons();
-            if (supabaseClient && !nubeCargaCompletada) {
-                await recargarMomentosDesdeNube(false);
-            }
+            await recargarMomentosDesdeNube(false);
         }
 
         function cerrarModalMomentos() {
             const modal = document.getElementById('modal-momentos');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            sincronizarIndicadoresPredeterminadosEnMomento(momentoActual);
+            cargarDatosDeMomento(momentoActual);
+            renderSelectApreciaciones();
+            renderSelectSugerencias();
         }
 
         function seleccionarMomentoEnModal(mom) {
             momentoModalActivo = mom;
             if (!momentosStore[mom]) momentosStore[mom] = crearEstadoMomentoVacio(mom);
-            sincronizarIndicadoresPredeterminadosEnMomento(mom);
+            if (!bancosPorMomento[mom]) bancosPorMomento[mom] = crearBancoVacioMomento();
 
             ['I MOMENTO', 'II MOMENTO', 'III MOMENTO'].forEach((m, idx) => {
-                const tab = document.getElementById(`tab-modal-mom-${idx + 1}`);
-                if (!tab) return;
-                if (m === mom) {
-                    tab.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-extrabold bg-indigo-700 text-white shadow-2xs transition cursor-pointer';
-                } else {
-                    tab.className = 'flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-bold text-indigo-900 hover:bg-indigo-50 transition cursor-pointer';
-                }
+                const btn = document.getElementById(`tab-modal-mom-${idx + 1}`);
+                if (!btn) return;
+                btn.className = m === mom
+                    ? 'flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg text-xs font-extrabold bg-indigo-700 text-white shadow-2xs transition cursor-pointer'
+                    : 'flex-1 sm:flex-none px-3 py-2 sm:py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
             });
 
             document.getElementById('lbl-modal-mom-proy').textContent = mom;
             document.querySelectorAll('.lbl-momento-seccion').forEach(el => { el.textContent = mom; });
-            document.getElementById('modal-inp-proyecto').value = momentosStore[mom]?.proyecto || '';
-
-            renderListasModalMomento();
+            document.getElementById('modal-inp-proyecto').value = momentosStore[mom].proyecto || '';
+            renderListaSugerenciasModal();
+            renderListaApreciacionesModal();
             renderAreasIndicadoresModal();
         }
 
         async function guardarProyectoDesdeModal() {
             const val = document.getElementById('modal-inp-proyecto').value.trim();
-            if (!momentosStore[momentoModalActivo]) momentosStore[momentoModalActivo] = crearEstadoMomentoVacio(momentoModalActivo);
             momentosStore[momentoModalActivo].proyecto = val;
-            if (momentoActual === momentoModalActivo) {
+            if (momentoModalActivo === momentoActual) {
                 document.getElementById('inp-proyecto').value = val;
                 updatePreview();
             }
-            const ok = await guardarConfiguracionMomentosEnNube(true, `Proyecto del ${momentoModalActivo} guardado en la nube.`);
-            if (ok) guardarLocal();
+            await guardarConfiguracionMomentosEnNube(
+                true,
+                val ? `Proyecto del ${momentoModalActivo} guardado en la nube.` : `Proyecto del ${momentoModalActivo} actualizado en la nube.`
+            );
         }
 
         function confirmarEliminarMomentoDesdeModal() {
             abrirModalConfirmacion(
                 `¿Borrar título del proyecto del ${momentoModalActivo}?`,
-                `Esto borrará únicamente el título del Proyecto de Aprendizaje del ${momentoModalActivo} (no elimina indicadores ni sugerencias).`,
-                'Borrar Proyecto',
+                `Se eliminará únicamente el título del Proyecto de Aprendizaje del ${momentoModalActivo} en la nube. Las sugerencias, apreciaciones e indicadores se conservarán intactos.`,
+                `Sí, borrar título`,
                 async () => {
-                    momentosStore[momentoModalActivo].proyecto = '';
+                    if (!momentosStore[momentoModalActivo]) {
+                        momentosStore[momentoModalActivo] = crearEstadoMomentoVacio(momentoModalActivo, '');
+                    } else {
+                        momentosStore[momentoModalActivo].proyecto = '';
+                    }
                     document.getElementById('modal-inp-proyecto').value = '';
-                    if (momentoActual === momentoModalActivo) {
+                    if (momentoModalActivo === momentoActual) {
                         document.getElementById('inp-proyecto').value = '';
                         updatePreview();
                     }
-                    await guardarConfiguracionMomentosEnNube(true, `Proyecto del ${momentoModalActivo} borrado de la nube.`);
-                    guardarLocal();
+                    await guardarConfiguracionMomentosEnNube(true, `Título del proyecto eliminado de la nube (${momentoModalActivo}).`);
                 }
             );
         }
 
-        function renderListasModalMomento() {
-            const banco = bancosPorMomento[momentoModalActivo] || crearBancoVacioMomento();
-            const contSug = document.getElementById('modal-lista-sugerencias');
-            contSug.innerHTML = '';
-
-            if (banco.sugerencias.length === 0) {
-                contSug.innerHTML = '<p class="text-xs text-slate-400 italic py-2">No hay sugerencias en este momento todavía.</p>';
-            } else {
-                banco.sugerencias.forEach((sug, idx) => {
-                    const limpio = limpiarTerminosExcluidos(sug);
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5';
-                    row.innerHTML = `
-                        <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarSugerenciaModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
-                        <button type="button" onclick="eliminarSugerenciaModal(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1.5 cursor-pointer" title="Eliminar sugerencia">✕</button>
-                    `;
-                    contSug.appendChild(row);
-                });
+        function renderListaSugerenciasModal() {
+            const cont = document.getElementById('modal-lista-sugerencias');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const lista = bancosPorMomento[momentoModalActivo]?.sugerencias || [];
+            if (lista.length === 0) {
+                cont.innerHTML = `<p class="text-[11px] text-slate-500 italic bg-white p-2.5 rounded-lg border border-emerald-100">No hay sugerencias cargadas para ${momentoModalActivo}. Agrega una arriba.</p>`;
+                return;
             }
-
-            const contApr = document.getElementById('modal-lista-apreciaciones');
-            contApr.innerHTML = '';
-
-            if (banco.apreciaciones.length === 0) {
-                contApr.innerHTML = '<p class="text-xs text-slate-400 italic py-2">No hay apreciaciones en este momento todavía.</p>';
-            } else {
-                banco.apreciaciones.forEach((apr, idx) => {
-                    const limpio = limpiarTerminosExcluidos(apr);
-                    const row = document.createElement('div');
-                    row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5';
-                    row.innerHTML = `
-                        <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarApreciacionModal(${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none font-medium">
-                        <button type="button" onclick="eliminarApreciacionModal(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1.5 cursor-pointer" title="Eliminar apreciación">✕</button>
-                    `;
-                    contApr.appendChild(row);
-                });
-            }
+            lista.forEach((texto, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center gap-2 bg-white p-2 rounded-lg border border-emerald-200';
+                row.innerHTML = `
+                    <input type="text" id="edit-sug-${idx}" value="${texto.replace(/"/g, '&quot;')}" class="flex-1 text-xs rounded border-slate-200 border px-2.5 py-1.5 text-slate-800 outline-none">
+                    <div class="flex items-center gap-1.5 justify-end">
+                        <button type="button" onclick="modificarSugerenciaModal(${idx})" class="px-2.5 py-1.5 rounded text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 shrink-0 cursor-pointer">Guardar</button>
+                        <button type="button" onclick="eliminarSugerenciaModal(${idx})" class="p-1.5 rounded text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                `;
+                cont.appendChild(row);
+            });
+            if (window.lucide) lucide.createIcons();
         }
 
         async function agregarSugerenciaModal() {
             const inp = document.getElementById('modal-new-sugerencia');
-            const limpio = limpiarTerminosExcluidos(inp.value.trim());
-            if (!limpio) { showToast('Escriba una sugerencia válida.', 'error'); return; }
-            if (!bancosPorMomento[momentoModalActivo]) bancosPorMomento[momentoModalActivo] = crearBancoVacioMomento();
-            bancosPorMomento[momentoModalActivo].sugerencias.push(limpio);
+            const texto = inp.value.trim();
+            if (!texto) return showToast('Escribe una sugerencia antes de agregar.', 'error');
+            bancosPorMomento[momentoModalActivo].sugerencias.push(texto);
+            if (momentoModalActivo === momentoActual) renderSelectSugerencias();
+            renderListaSugerenciasModal();
             inp.value = '';
-            renderListasModalMomento();
-            if (momentoActual === momentoModalActivo) renderSelectSugerencias();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Sugerencia guardada en la nube.');
-            if (ok) guardarLocal();
+            await guardarConfiguracionMomentosEnNube(true, `Sugerencia guardada en la nube (${momentoModalActivo}).`);
         }
 
-        async function editarSugerenciaModal(idx, nuevoTexto) {
-            const limpio = limpiarTerminosExcluidos(nuevoTexto.trim());
-            if (!limpio) { renderListasModalMomento(); return; }
-            bancosPorMomento[momentoModalActivo].sugerencias[idx] = limpio;
-            if (momentoActual === momentoModalActivo) renderSelectSugerencias();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Sugerencia actualizada en la nube.');
-            if (ok) guardarLocal();
+        async function modificarSugerenciaModal(idx) {
+            const nuevoTexto = document.getElementById(`edit-sug-${idx}`)?.value.trim();
+            if (!nuevoTexto) return showToast('La sugerencia no puede quedar vacía.', 'error');
+            bancosPorMomento[momentoModalActivo].sugerencias[idx] = nuevoTexto;
+            if (momentoModalActivo === momentoActual) renderSelectSugerencias();
+            await guardarConfiguracionMomentosEnNube(true, `Sugerencia actualizada en la nube.`);
         }
 
         async function eliminarSugerenciaModal(idx) {
             bancosPorMomento[momentoModalActivo].sugerencias.splice(idx, 1);
-            renderListasModalMomento();
-            if (momentoActual === momentoModalActivo) renderSelectSugerencias();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Sugerencia eliminada de la nube.');
-            if (ok) guardarLocal();
+            if (momentoModalActivo === momentoActual) renderSelectSugerencias();
+            renderListaSugerenciasModal();
+            await guardarConfiguracionMomentosEnNube(true, `Sugerencia eliminada de la nube.`);
+        }
+
+        function renderListaApreciacionesModal() {
+            const cont = document.getElementById('modal-lista-apreciaciones');
+            if (!cont) return;
+            cont.innerHTML = '';
+            const lista = bancosPorMomento[momentoModalActivo]?.apreciaciones || [];
+            if (lista.length === 0) {
+                cont.innerHTML = `<p class="text-[11px] text-slate-500 italic bg-white p-2.5 rounded-lg border border-blue-100">No hay apreciaciones cargadas para ${momentoModalActivo}. Agrega una arriba.</p>`;
+                return;
+            }
+            lista.forEach((texto, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center gap-2 bg-white p-2 rounded-lg border border-blue-200';
+                row.innerHTML = `
+                    <input type="text" id="edit-apr-${idx}" value="${texto.replace(/"/g, '&quot;')}" class="flex-1 text-xs rounded border-slate-200 border px-2.5 py-1.5 text-slate-800 outline-none">
+                    <div class="flex items-center gap-1.5 justify-end">
+                        <button type="button" onclick="modificarApreciacionModal(${idx})" class="px-2.5 py-1.5 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 shrink-0 cursor-pointer">Guardar</button>
+                        <button type="button" onclick="eliminarApreciacionModal(${idx})" class="p-1.5 rounded text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                `;
+                cont.appendChild(row);
+            });
+            if (window.lucide) lucide.createIcons();
         }
 
         async function agregarApreciacionModal() {
             const inp = document.getElementById('modal-new-apreciacion');
-            const limpio = limpiarTerminosExcluidos(inp.value.trim());
-            if (!limpio) { showToast('Escriba una apreciación válida.', 'error'); return; }
-            if (!bancosPorMomento[momentoModalActivo]) bancosPorMomento[momentoModalActivo] = crearBancoVacioMomento();
-            bancosPorMomento[momentoModalActivo].apreciaciones.push(limpio);
+            const texto = inp.value.trim();
+            if (!texto) return showToast('Escribe una apreciación antes de agregar.', 'error');
+            bancosPorMomento[momentoModalActivo].apreciaciones.push(texto);
+            if (momentoModalActivo === momentoActual) renderSelectApreciaciones();
+            renderListaApreciacionesModal();
             inp.value = '';
-            renderListasModalMomento();
-            if (momentoActual === momentoModalActivo) renderSelectApreciaciones();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Apreciación guardada en la nube.');
-            if (ok) guardarLocal();
+            await guardarConfiguracionMomentosEnNube(true, `Apreciación guardada en la nube (${momentoModalActivo}).`);
         }
 
-        async function editarApreciacionModal(idx, nuevoTexto) {
-            const limpio = limpiarTerminosExcluidos(nuevoTexto.trim());
-            if (!limpio) { renderListasModalMomento(); return; }
-            bancosPorMomento[momentoModalActivo].apreciaciones[idx] = limpio;
-            if (momentoActual === momentoModalActivo) renderSelectApreciaciones();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Apreciación actualizada en la nube.');
-            if (ok) guardarLocal();
+        async function modificarApreciacionModal(idx) {
+            const nuevoTexto = document.getElementById(`edit-apr-${idx}`)?.value.trim();
+            if (!nuevoTexto) return showToast('La apreciación no puede quedar vacía.', 'error');
+            bancosPorMomento[momentoModalActivo].apreciaciones[idx] = nuevoTexto;
+            if (momentoModalActivo === momentoActual) renderSelectApreciaciones();
+            await guardarConfiguracionMomentosEnNube(true, `Apreciación actualizada en la nube.`);
         }
 
         async function eliminarApreciacionModal(idx) {
             bancosPorMomento[momentoModalActivo].apreciaciones.splice(idx, 1);
-            renderListasModalMomento();
-            if (momentoActual === momentoModalActivo) renderSelectApreciaciones();
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Apreciación eliminada de la nube.');
-            if (ok) guardarLocal();
+            if (momentoModalActivo === momentoActual) renderSelectApreciaciones();
+            renderListaApreciacionesModal();
+            await guardarConfiguracionMomentosEnNube(true, `Apreciación eliminada de la nube.`);
         }
 
         function renderAreasIndicadoresModal() {
             const cont = document.getElementById('modal-areas-indicadores-container');
+            if (!cont) return;
             cont.innerHTML = '';
-            const areasBase = crearAreasBase();
-            const bancoInd = (bancosPorMomento[momentoModalActivo] && bancosPorMomento[momentoModalActivo].indicadores) || {};
+            const indMomento = bancosPorMomento[momentoModalActivo]?.indicadores || {};
 
-            areasBase.forEach(area => {
-                const lista = bancoInd[area.id] || [];
-                const card = document.createElement('div');
-                card.className = 'bg-white border border-slate-200 rounded-xl p-3 space-y-2';
+            crearAreasBase().forEach((area, areaIdx) => {
+                const estilo = obtenerEstiloArea(area, areaIdx);
+                const listaInd = Array.isArray(indMomento[area.id]) ? indMomento[area.id] : [];
+                const box = document.createElement('div');
+                box.className = 'rounded-lg border border-slate-300 bg-white p-3 space-y-2.5';
+                box.style.borderLeft = `4px solid ${estilo.badgeColor}`;
 
-                let rowsHtml = '';
-                if (lista.length === 0) {
-                    rowsHtml = '<p class="text-[11px] text-slate-400 italic">Sin indicadores cargados en esta área para este momento.</p>';
-                } else {
-                    lista.forEach((indTxt, idx) => {
-                        const limpio = limpiarTerminosExcluidos(indTxt);
-                        rowsHtml += `
-                            <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                                <span class="text-[11px] font-bold text-slate-500 w-5">${idx + 1}.</span>
-                                <input type="text" value="${limpio.replace(/"/g, '&quot;')}" onchange="editarIndicadorBancoModal('${area.id}', ${idx}, this.value)" class="flex-1 text-xs text-slate-800 bg-transparent outline-none">
-                                <button type="button" onclick="eliminarIndicadorBancoModal('${area.id}', ${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold px-1 cursor-pointer" title="Eliminar indicador">✕</button>
+                const itemsHtml = listaInd.length === 0
+                    ? `<p class="text-[11px] text-slate-400 italic">No hay indicadores registrados en esta área para ${momentoModalActivo}.</p>`
+                    : listaInd.map((indTxt, idx) => `
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+                            <input type="text" id="modal-ind-${area.id}-${idx}" value="${indTxt.replace(/"/g, '&quot;')}" class="flex-1 text-xs rounded border-slate-200 border px-2.5 py-1.5 text-slate-800 outline-none">
+                            <div class="flex items-center gap-1.5 justify-end">
+                                <button type="button" onclick="modificarIndicadorModal('${area.id}', ${idx})" class="px-2.5 py-1.5 rounded text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 shrink-0 cursor-pointer">Guardar</button>
+                                <button type="button" onclick="eliminarIndicadorModal('${area.id}', ${idx})" class="p-1.5 rounded text-rose-600 hover:bg-rose-50 border border-rose-200 shrink-0 cursor-pointer"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
                             </div>
-                        `;
-                    });
-                }
+                        </div>
+                    `).join('');
 
-                card.innerHTML = `
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-extrabold text-slate-900">${area.name}</span>
-                        <span class="text-[11px] font-semibold text-slate-500">${lista.length} indicador(es)</span>
+                box.innerHTML = `
+                    <div class="flex items-center justify-between px-2 py-1 rounded" style="background-color: ${estilo.accentBg}">
+                        <span class="text-xs font-extrabold" style="color: ${estilo.badgeColor}">${area.name}</span>
+                        <span class="text-[10px] font-bold text-slate-600">${listaInd.length} ind.</span>
                     </div>
-                    <div class="space-y-1.5">${rowsHtml}</div>
-                    <div class="flex flex-col sm:flex-row gap-2 pt-1">
-                        <input type="text" id="modal-new-ind-${area.id}" placeholder="Agregar nuevo indicador a ${area.name}..." class="flex-1 text-xs rounded-lg border-slate-300 border px-2.5 py-1.5 bg-slate-50 focus:bg-white outline-none focus:ring-2 focus:ring-amber-500">
-                        <button type="button" onclick="agregarIndicadorBancoModal('${area.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-amber-700 hover:bg-amber-800 transition shrink-0 cursor-pointer">
-                            + Guardar Indicador
-                        </button>
+                    <div class="flex flex-col sm:flex-row gap-1.5">
+                        <input type="text" id="modal-new-ind-${area.id}" placeholder="Nuevo indicador fijo para ${momentoModalActivo}..." class="flex-1 text-xs rounded border-slate-300 border px-2.5 py-1.5 bg-slate-50 focus:bg-white outline-none">
+                        <button type="button" onclick="agregarIndicadorModal('${area.id}')" class="px-3 py-1.5 rounded text-[11px] font-bold text-white bg-amber-600 hover:bg-amber-700 shrink-0 cursor-pointer">+ Guardar</button>
                     </div>
+                    <div class="space-y-1.5 pt-1">${itemsHtml}</div>
                 `;
-                cont.appendChild(card);
+                cont.appendChild(box);
             });
+            if (window.lucide) lucide.createIcons();
         }
 
-        async function agregarIndicadorBancoModal(areaId) {
+        async function agregarIndicadorModal(areaId) {
             const inp = document.getElementById(`modal-new-ind-${areaId}`);
-            const limpio = limpiarTerminosExcluidos(inp.value.trim());
-            if (!limpio) { showToast('Escriba un indicador válido.', 'error'); return; }
-            if (!bancosPorMomento[momentoModalActivo]) bancosPorMomento[momentoModalActivo] = crearBancoVacioMomento();
+            const texto = limpiarTerminosExcluidos(inp?.value || '');
+            if (!texto) return showToast('Escribe un indicador antes de agregar.', 'error');
             if (!Array.isArray(bancosPorMomento[momentoModalActivo].indicadores[areaId])) {
                 bancosPorMomento[momentoModalActivo].indicadores[areaId] = [];
             }
-            bancosPorMomento[momentoModalActivo].indicadores[areaId].push(limpio);
+            bancosPorMomento[momentoModalActivo].indicadores[areaId].push(texto);
+            sincronizarIndicadoresPredeterminadosEnMomento(momentoModalActivo);
+            renderAreasIndicadoresModal();
+            if (momentoModalActivo === momentoActual) {
+                renderAreasEditor();
+                updatePreview();
+            }
             inp.value = '';
-            sincronizarIndicadoresPredeterminadosEnMomento(momentoModalActivo);
-            renderAreasIndicadoresModal();
-            if (momentoActual === momentoModalActivo) { renderAreasEditor(); updatePreview(); }
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Indicador guardado en la nube.');
-            if (ok) guardarLocal();
+            await guardarConfiguracionMomentosEnNube(true, `Indicador guardado en la nube (${momentoModalActivo}).`);
         }
 
-        async function editarIndicadorBancoModal(areaId, idx, nuevoTexto) {
-            const limpio = limpiarTerminosExcluidos(nuevoTexto.trim());
-            if (!limpio) { renderAreasIndicadoresModal(); return; }
-            bancosPorMomento[momentoModalActivo].indicadores[areaId][idx] = limpio;
+        async function modificarIndicadorModal(areaId, idx) {
+            const nuevoTexto = limpiarTerminosExcluidos(document.getElementById(`modal-ind-${areaId}-${idx}`)?.value || '');
+            if (!nuevoTexto) return showToast('El indicador no puede quedar vacío.', 'error');
+            bancosPorMomento[momentoModalActivo].indicadores[areaId][idx] = nuevoTexto;
             sincronizarIndicadoresPredeterminadosEnMomento(momentoModalActivo);
-            renderAreasIndicadoresModal();
-            if (momentoActual === momentoModalActivo) { renderAreasEditor(); updatePreview(); }
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Indicador actualizado en la nube.');
-            if (ok) guardarLocal();
+            if (momentoModalActivo === momentoActual) {
+                renderAreasEditor();
+                updatePreview();
+            }
+            await guardarConfiguracionMomentosEnNube(true, `Indicador actualizado en la nube.`);
         }
 
-        async function eliminarIndicadorBancoModal(areaId, idx) {
+        async function eliminarIndicadorModal(areaId, idx) {
             bancosPorMomento[momentoModalActivo].indicadores[areaId].splice(idx, 1);
             sincronizarIndicadoresPredeterminadosEnMomento(momentoModalActivo);
             renderAreasIndicadoresModal();
-            if (momentoActual === momentoModalActivo) { renderAreasEditor(); updatePreview(); }
-            const ok = await guardarConfiguracionMomentosEnNube(true, 'Indicador eliminado de la nube.');
-            if (ok) guardarLocal();
-        }
-
-        function renderSelectApreciaciones() {
-            const sel = document.getElementById('sel-apreciacion');
-            if (!sel) return;
-            const banco = bancosPorMomento[momentoActual] || crearBancoVacioMomento();
-            sel.innerHTML = '<option value="">-- Escoger una apreciación cualitativa --</option>';
-            banco.apreciaciones.forEach(apr => {
-                const limpio = limpiarTerminosExcluidos(apr);
-                const opt = document.createElement('option');
-                opt.value = limpio;
-                opt.textContent = limpio.length > 78 ? limpio.slice(0, 78) + '...' : limpio;
-                sel.appendChild(opt);
-            });
-        }
-
-        function aplicarApreciacionSeleccionada(valor) {
-            if (!valor) return;
-            const limpio = limpiarTerminosExcluidos(valor);
-            if (!apreciacionesSeleccionadasActivas.includes(limpio)) {
-                apreciacionesSeleccionadasActivas.push(limpio);
-                sincronizarApreciacionesDesdeLista();
-            }
-            document.getElementById('sel-apreciacion').value = '';
-        }
-
-        function renderSelectSugerencias() {
-            const sel = document.getElementById('sel-sugerencia');
-            if (!sel) return;
-            const banco = bancosPorMomento[momentoActual] || crearBancoVacioMomento();
-            sel.innerHTML = '<option value="">-- Seleccionar sugerencia para el hogar --</option>';
-            banco.sugerencias.forEach(sug => {
-                const formateada = formatearSugerenciaConSexo(sug, sexoFiltroSugerencia);
-                const opt = document.createElement('option');
-                opt.value = formateada;
-                opt.textContent = formateada.length > 78 ? formateada.slice(0, 78) + '...' : formateada;
-                sel.appendChild(opt);
-            });
-            actualizarBotonesFiltroSexoSugerencia();
-        }
-
-        function aplicarSugerenciaSeleccionada(valor) {
-            if (!valor) return;
-            const formateada = formatearSugerenciaConSexo(valor, sexoFiltroSugerencia);
-            if (!sugerenciasSeleccionadasActivas.includes(formateada)) {
-                sugerenciasSeleccionadasActivas.push(formateada);
-                sincronizarSugerenciasDesdeLista();
-            }
-            document.getElementById('sel-sugerencia').value = '';
-        }
-
-        // =========================================================================
-        // GESTIÓN DE ALUMNOS Y MODAL
-        // =========================================================================
-        function renderSelectorAlumnos(selectedId = '') {
-            const sel = document.getElementById('sel-alumno');
-            const cont = document.getElementById('contador-alumnos-selector');
-            if (!sel) return;
-            if (cont) cont.textContent = alumnosLista.length;
-            sel.innerHTML = '<option value="">-- Escoger alumno de la lista --</option>';
-            alumnosLista.forEach((alu, idx) => {
-                const opt = document.createElement('option');
-                opt.value = alu.id;
-                opt.textContent = `${idx + 1}. ${alu.apellidos}, ${alu.nombres} (${alu.grado}° "${alu.seccion}")`;
-                if (alu.id === selectedId) opt.selected = true;
-                sel.appendChild(opt);
-            });
-        }
-
-        function seleccionarAlumno(alumnoId) {
-            const prevId = document.getElementById('sel-alumno')?.dataset.prevId;
-            if (prevId) {
-                guardarEvaluacionAlumnoActual();
-            }
-            if (document.getElementById('sel-alumno')) {
-                document.getElementById('sel-alumno').dataset.prevId = alumnoId || '';
-            }
-
-            const infoExtra = document.getElementById('alumno-info-extra');
-            if (!alumnoId) {
-                if (infoExtra) infoExtra.classList.add('hidden');
-                document.getElementById('inp-alumno').value = '';
-                document.getElementById('inp-grado').value = '';
-                document.getElementById('inp-seccion').value = '';
-                document.getElementById('inp-representante').value = '';
-                sexoActual = 'F';
-                sexoFiltroSugerencia = 'F';
-                cargarEvaluacionGuardadaParaAlumno('', momentoActual);
-                renderSelectSugerencias();
+            if (momentoModalActivo === momentoActual) {
+                renderAreasEditor();
                 updatePreview();
-                return;
             }
-            const alu = alumnosLista.find(a => a.id === alumnoId);
-            if (!alu) return;
-
-            sexoActual = alu.sexo === 'M' ? 'M' : 'F';
-            sexoFiltroSugerencia = sexoActual;
-            document.getElementById('inp-alumno').value = `${alu.apellidos}, ${alu.nombres}`;
-            document.getElementById('inp-grado').value = alu.grado || '';
-            document.getElementById('inp-seccion').value = alu.seccion || '';
-            document.getElementById('inp-representante').value = alu.repNombre || '';
-
-            if (infoExtra) {
-                const sexoLabel = sexoActual === 'M' ? 'Masculino (El niño)' : 'Femenino (La niña)';
-                infoExtra.textContent = `Sexo: ${sexoLabel} · C.I. Rep.: ${alu.repCedula || 'N/R'} · Tel.: ${alu.repTelefono || 'N/R'}`;
-                infoExtra.classList.remove('hidden');
-            }
-
-            cargarEvaluacionGuardadaParaAlumno(alu.id, momentoActual);
-            renderSelectSugerencias();
-            updatePreview();
+            await guardarConfiguracionMomentosEnNube(true, `Indicador eliminado de la nube.`);
         }
 
         function abrirModalAlumnos() {
@@ -4591,19 +3521,26 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             if (window.lucide) lucide.createIcons();
+            if (supabaseClient) {
+                cargarDatoApp('boletin_alumnos').then(remAlumnos => {
+                    if (Array.isArray(remAlumnos)) {
+                        alumnosLista = remAlumnos.map(a => ({ ...a, sexo: a.sexo || 'F' }));
+                        renderSelectorAlumnos(document.getElementById('sel-alumno').value);
+                        renderTablaAlumnosModal();
+                    }
+                });
+            }
         }
 
         function cerrarModalAlumnos() {
             const modal = document.getElementById('modal-alumnos');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+            resetearFormAlumnoModal();
         }
 
         function resetearFormAlumnoModal() {
             document.getElementById('edit-alumno-id').value = '';
-            document.getElementById('form-alumno-titulo').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i> Cargar Nuevo Estudiante';
-            document.getElementById('btn-guardar-alumno-modal').textContent = 'Guardar Estudiante';
-            document.getElementById('btn-cancelar-edicion-alumno').classList.add('hidden');
             document.getElementById('alum-modal-apellidos').value = '';
             document.getElementById('alum-modal-nombres').value = '';
             document.getElementById('alum-modal-sexo').value = 'F';
@@ -4612,328 +3549,559 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             document.getElementById('alum-modal-rep-nombre').value = '';
             document.getElementById('alum-modal-rep-cedula').value = '';
             document.getElementById('alum-modal-rep-telefono').value = '';
+            document.getElementById('form-alumno-titulo').innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i> Cargar Nuevo Estudiante';
+            document.getElementById('btn-guardar-alumno-modal').textContent = 'Guardar Estudiante';
+            document.getElementById('btn-cancelar-edicion-alumno').classList.add('hidden');
             if (window.lucide) lucide.createIcons();
         }
 
-        function cargarAlumnoEnFormularioModal(id) {
-            const alu = alumnosLista.find(a => a.id === id);
+        function editarAlumnoEnModal(alumnoId) {
+            const alu = alumnosLista.find(a => a.id === alumnoId);
             if (!alu) return;
             document.getElementById('edit-alumno-id').value = alu.id;
-            document.getElementById('form-alumno-titulo').innerHTML = '<i data-lucide="user-cog" class="w-4 h-4"></i> Editando Estudiante';
-            document.getElementById('btn-guardar-alumno-modal').textContent = 'Actualizar Estudiante';
-            document.getElementById('btn-cancelar-edicion-alumno').classList.remove('hidden');
-            document.getElementById('alum-modal-apellidos').value = alu.apellidos || '';
-            document.getElementById('alum-modal-nombres').value = alu.nombres || '';
+            document.getElementById('alum-modal-apellidos').value = (alu.apellidos || '').toUpperCase();
+            document.getElementById('alum-modal-nombres').value = (alu.nombres || '').toUpperCase();
             document.getElementById('alum-modal-sexo').value = alu.sexo === 'M' ? 'M' : 'F';
             document.getElementById('alum-modal-grado').value = alu.grado || MASTER_CONFIG_PREDETERMINADA.grado || '3';
-            document.getElementById('alum-modal-seccion').value = alu.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B';
-            document.getElementById('alum-modal-rep-nombre').value = alu.repNombre || '';
-            document.getElementById('alum-modal-rep-cedula').value = alu.repCedula || '';
-            document.getElementById('alum-modal-rep-telefono').value = alu.repTelefono || '';
+            document.getElementById('alum-modal-seccion').value = (alu.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toUpperCase();
+            document.getElementById('alum-modal-rep-nombre').value = (alu.repNombre || '').toUpperCase();
+            document.getElementById('alum-modal-rep-cedula').value = (alu.repCedula || '').replace(/\D/g, '');
+            document.getElementById('alum-modal-rep-telefono').value = (alu.repTelefono || '').replace(/\D/g, '').slice(0, 11);
+            document.getElementById('form-alumno-titulo').innerHTML = '<i data-lucide="user-pen" class="w-4 h-4"></i> Modificando Estudiante';
+            document.getElementById('btn-guardar-alumno-modal').textContent = 'Actualizar Estudiante';
+            document.getElementById('btn-cancelar-edicion-alumno').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
 
-        async function guardarAlumnoDesdeModal() {
-            const editId = document.getElementById('edit-alumno-id').value.trim();
+        function guardarAlumnoDesdeModal() {
+            const editId = document.getElementById('edit-alumno-id').value;
             const apellidos = document.getElementById('alum-modal-apellidos').value.trim().toUpperCase();
             const nombres = document.getElementById('alum-modal-nombres').value.trim().toUpperCase();
             const sexo = document.getElementById('alum-modal-sexo').value === 'M' ? 'M' : 'F';
             const grado = document.getElementById('alum-modal-grado').value.trim() || MASTER_CONFIG_PREDETERMINADA.grado || '3';
-            const seccion = document.getElementById('alum-modal-seccion').value.trim().toUpperCase() || MASTER_CONFIG_PREDETERMINADA.seccion || 'B';
+            const seccion = (document.getElementById('alum-modal-seccion').value.trim() || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toUpperCase();
             const repNombre = document.getElementById('alum-modal-rep-nombre').value.trim().toUpperCase();
             const repCedula = document.getElementById('alum-modal-rep-cedula').value.replace(/\D/g, '').trim();
-            const repTelefono = document.getElementById('alum-modal-rep-telefono').value.replace(/\D/g, '').slice(0, 11).trim();
+            const repTelefono = document.getElementById('alum-modal-rep-telefono').value.replace(/\D/g, '').trim();
 
             if (!apellidos || !nombres) {
-                showToast('Complete los apellidos y nombres del estudiante.', 'error');
-                return;
+                return showToast('Apellidos y nombres del estudiante son obligatorios.', 'error');
             }
             if (!repNombre) {
-                showToast('Complete el nombre del representante.', 'error');
-                return;
+                return showToast('El nombre del representante es obligatorio.', 'error');
+            }
+            if (repTelefono && repTelefono.length !== 11) {
+                return showToast('El teléfono del representante debe tener exactamente 11 dígitos numéricos.', 'error');
             }
 
-            let idSeleccionado = editId;
             if (editId) {
                 const idx = alumnosLista.findIndex(a => a.id === editId);
                 if (idx !== -1) {
-                    alumnosLista[idx] = { id: editId, apellidos, nombres, sexo, grado, seccion, repNombre, repCedula, repTelefono };
+                    alumnosLista[idx] = { ...alumnosLista[idx], apellidos, nombres, sexo, grado, seccion, repNombre, repCedula, repTelefono };
+                    if (document.getElementById('sel-alumno').value === editId) seleccionarAlumno(editId);
                 }
             } else {
-                idSeleccionado = 'alu-' + Date.now();
-                alumnosLista.push({ id: idSeleccionado, apellidos, nombres, sexo, grado, seccion, repNombre, repCedula, repTelefono });
+                const nuevoId = 'alu-' + Date.now();
+                alumnosLista.push({ id: nuevoId, apellidos, nombres, sexo, grado, seccion, repNombre, repCedula, repTelefono });
             }
-
-            renderSelectorAlumnos(idSeleccionado);
-            seleccionarAlumno(idSeleccionado);
+            renderSelectorAlumnos(document.getElementById('sel-alumno').value);
             renderTablaAlumnosModal();
             resetearFormAlumnoModal();
-            guardarLocal();
 
-            const okNube = await guardarDatoApp('boletin_alumnos', alumnosLista);
-            if (okNube) {
-                showToast(editId ? 'Estudiante actualizado y guardado en la nube.' : 'Estudiante agregado y guardado en la nube.');
-            } else {
-                showToast(`Guardado local; error en nube: ${ultimoErrorSupabaseTexto || 'Revisa conexión'}`, 'error', 4500);
-            }
+            guardarDatoApp('boletin_alumnos', alumnosLista).then(ok => {
+                if (ok) {
+                    showToast(`Estudiante guardado en la nube (${alumnosLista.length} en total).`);
+                } else {
+                    showToast(`Error al subir estudiante a la nube: ${ultimoErrorSupabaseTexto || 'Sin conexión'}`, 'error', 5000);
+                }
+            });
         }
 
-        function eliminarAlumnoDesdeModal(id) {
-            const alu = alumnosLista.find(a => a.id === id);
-            const nombreCompleto = alu ? `${alu.apellidos}, ${alu.nombres}` : 'este estudiante';
+        function eliminarAlumnoDesdeModal(alumnoId) {
+            const alu = alumnosLista.find(a => a.id === alumnoId);
+            if (!alu) return;
             abrirModalConfirmacion(
-                '¿Eliminar estudiante?',
-                `Se eliminará a ${nombreCompleto} de la lista de alumnos.`,
-                'Eliminar',
+                '¿Eliminar estudiante de la nube?',
+                `Se eliminará a ${alu.apellidos}, ${alu.nombres} de la base de datos en la nube.`,
+                'Sí, eliminar',
                 async () => {
-                    alumnosLista = alumnosLista.filter(a => a.id !== id);
-                    const selActual = document.getElementById('sel-alumno').value;
-                    const nuevoSel = selActual === id ? '' : selActual;
-                    renderSelectorAlumnos(nuevoSel);
-                    if (selActual === id) seleccionarAlumno('');
+                    alumnosLista = alumnosLista.filter(a => a.id !== alumnoId);
+                    if (document.getElementById('sel-alumno').value === alumnoId) {
+                        seleccionarAlumno('');
+                    }
+                    renderSelectorAlumnos(document.getElementById('sel-alumno').value);
                     renderTablaAlumnosModal();
-                    guardarLocal();
-                    await guardarDatoApp('boletin_alumnos', alumnosLista);
-                    showToast('Estudiante eliminado.');
+                    const ok = await guardarDatoApp('boletin_alumnos', alumnosLista);
+                    if (ok) showToast('Estudiante eliminado de la nube.');
+                    else showToast(`Error al actualizar la nube: ${ultimoErrorSupabaseTexto}`, 'error', 5000);
                 }
             );
         }
 
+        function usarAlumnoDesdeModal(alumnoId) {
+            const sel = document.getElementById('sel-alumno');
+            if (sel) sel.value = alumnoId;
+            seleccionarAlumno(alumnoId);
+            cerrarModalAlumnos();
+            showToast('Estudiante cargado en el boletín.');
+        }
+
         function renderTablaAlumnosModal() {
             const tbody = document.getElementById('tbody-alumnos-modal');
-            const contador = document.getElementById('contador-alumnos-modal');
+            const contTotal = document.getElementById('contador-alumnos-modal');
+            const contFilt = document.getElementById('contador-alumnos-filtrados-label');
             const badgeHeader = document.getElementById('badge-total-alumnos-header');
-            const labelFiltrados = document.getElementById('contador-alumnos-filtrados-label');
-            const filtro = (document.getElementById('buscar-alumno-modal')?.value || '').trim().toLowerCase();
+            const filtro = (document.getElementById('buscar-alumno-modal')?.value || '').trim().toUpperCase();
 
-            const totalGeneral = alumnosLista.length;
-            if (contador) contador.textContent = totalGeneral;
-            if (badgeHeader) badgeHeader.textContent = totalGeneral;
+            if (contTotal) contTotal.textContent = alumnosLista.length;
+            if (badgeHeader) badgeHeader.textContent = alumnosLista.length;
+            if (!tbody) return;
 
-            const filtrados = alumnosLista.filter(a => {
-                if (!filtro) return true;
-                return `${a.apellidos} ${a.nombres} ${a.repNombre} ${a.repCedula} ${a.repTelefono}`.toLowerCase().includes(filtro);
-            });
+            const listaFiltrada = alumnosLista
+                .map((alu, idxOriginal) => ({ ...alu, numOriginal: idxOriginal + 1 }))
+                .filter(alu => {
+                    if (!filtro) return true;
+                    const txt = `${alu.apellidos} ${alu.nombres} ${alu.repNombre} ${alu.repCedula}`.toUpperCase();
+                    return txt.includes(filtro);
+                });
 
-            if (labelFiltrados) {
-                if (filtro) {
-                    labelFiltrados.textContent = `(Mostrando ${filtrados.length} de ${totalGeneral})`;
-                    labelFiltrados.classList.remove('hidden');
+            if (contFilt) {
+                if (filtro && listaFiltrada.length !== alumnosLista.length) {
+                    contFilt.textContent = `(Mostrando ${listaFiltrada.length} de ${alumnosLista.length})`;
+                    contFilt.classList.remove('hidden');
                 } else {
-                    labelFiltrados.classList.add('hidden');
+                    contFilt.classList.add('hidden');
                 }
             }
 
-            tbody.innerHTML = '';
-            if (filtrados.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-slate-400">No se encontraron estudiantes.</td></tr>';
+            if (listaFiltrada.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No hay estudiantes registrados en la nube.</td></tr>';
                 return;
             }
 
-            filtrados.forEach((alu, idx) => {
+            tbody.innerHTML = '';
+            listaFiltrada.forEach(alu => {
                 const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50';
-                const sexoBadge = alu.sexo === 'M'
+                tr.className = 'hover:bg-blue-50/40';
+                const badgeSexo = alu.sexo === 'M'
                     ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">M</span>'
                     : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800">F</span>';
-
                 tr.innerHTML = `
-                    <td class="py-2 px-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
+                    <td class="py-2 px-2.5 text-center font-extrabold text-slate-500">${alu.numOriginal}</td>
                     <td class="py-2 px-3 font-bold text-slate-900">${alu.apellidos}, ${alu.nombres}</td>
-                    <td class="py-2 px-2 text-center">${sexoBadge}</td>
-                    <td class="py-2 px-2 text-center font-semibold text-slate-700">${alu.grado}° "${alu.seccion}"</td>
+                    <td class="py-2 px-2 text-center">${badgeSexo}</td>
+                    <td class="py-2 px-2 text-center font-medium text-slate-700">${alu.grado || ''}° "${alu.seccion || ''}"</td>
                     <td class="py-2 px-3 text-slate-700">
-                        <div class="font-semibold">${alu.repNombre || '-'}</div>
-                        <div class="text-[10.5px] text-slate-500">C.I.: ${alu.repCedula || '-'} · Tel.: ${alu.repTelefono || '-'}</div>
+                        <div>${alu.repNombre || '-'}</div>
+                        <div class="text-[10px] text-slate-400">${alu.repCedula ? 'C.I: ' + alu.repCedula : ''} ${alu.repTelefono ? '· Tel: ' + alu.repTelefono : ''}</div>
                     </td>
                     <td class="py-2 px-3 text-right space-x-1 whitespace-nowrap">
-                        <button type="button" onclick="cargarAlumnoEnFormularioModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">Editar</button>
-                        <button type="button" onclick="eliminarAlumnoDesdeModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Eliminar</button>
+                        <button type="button" onclick="usarAlumnoDesdeModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 cursor-pointer">Usar</button>
+                        <button type="button" onclick="editarAlumnoEnModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 cursor-pointer">Editar</button>
+                        <button type="button" onclick="eliminarAlumnoDesdeModal('${alu.id}')" class="px-2 py-1 rounded text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 cursor-pointer">Borrar</button>
                     </td>
                 `;
                 tbody.appendChild(tr);
             });
         }
 
-        // =========================================================================
-        // SECCIÓN 4: EVALUACIÓN DE INDICADORES PREDETERMINADOS (MA / CM / PM)
-        // =========================================================================
-        function renderAreasEditor() {
-            const container = document.getElementById('areas-editor-container');
-            container.innerHTML = '';
-
-            areasData.forEach((area, areaIdx) => {
-                const areaCard = document.createElement('div');
-                areaCard.className = 'bg-white border border-slate-200 rounded-xl p-3 space-y-2.5 shadow-2xs';
-
-                const header = document.createElement('div');
-                header.className = 'flex items-center justify-between gap-2';
-                header.innerHTML = `
-                    <span class="text-xs font-extrabold text-slate-900">${area.name}</span>
-                    <span class="text-[11px] font-semibold text-slate-500">${area.rows.length} indicador(es)</span>
-                `;
-                areaCard.appendChild(header);
-
-                const rowsList = document.createElement('div');
-                rowsList.className = 'space-y-2';
-
-                if (area.rows.length === 0) {
-                    const emptyMsg = document.createElement('p');
-                    emptyMsg.className = 'text-[11px] text-slate-400 italic py-1';
-                    emptyMsg.textContent = 'No hay indicadores cargados en este momento para esta área. Agrégalos en MOMENTOS.';
-                    rowsList.appendChild(emptyMsg);
-                } else {
-                    area.rows.forEach((row, rowIdx) => {
-                        row.text = limpiarTerminosExcluidos(row.text);
-                        const rowItem = document.createElement('div');
-                        rowItem.className = 'border border-slate-200 rounded-lg p-2 bg-slate-50/60 space-y-2';
-
-                        const topLine = document.createElement('div');
-                        topLine.className = 'flex items-start gap-2';
-
-                        const numBadge = document.createElement('span');
-                        numBadge.className = 'text-[11px] font-bold text-slate-500 pt-0.5 select-none shrink-0';
-                        numBadge.textContent = `${rowIdx + 1}.`;
-
-                        const textoFijo = document.createElement('p');
-                        textoFijo.className = 'flex-1 text-xs text-slate-800 font-medium leading-snug';
-                        textoFijo.textContent = row.text;
-
-                        topLine.appendChild(numBadge);
-                        topLine.appendChild(textoFijo);
-                        rowItem.appendChild(topLine);
-
-                        const controlsLine = document.createElement('div');
-                        controlsLine.className = 'flex items-center justify-between gap-2 pl-4';
-
-                        const levelsGroup = document.createElement('div');
-                        levelsGroup.className = 'flex items-center gap-1.5 flex-1';
-
-                        const levels = [
-                            { code: 'MA', label: 'MA', activeClass: 'bg-[#16a34a] text-slate-950 border-slate-900 ring-2 ring-green-300', idleClass: 'bg-green-50 text-green-900 border-green-300 hover:bg-green-100' },
-                            { code: 'CM', label: 'CM', activeClass: 'bg-[#facc15] text-slate-950 border-slate-900 ring-2 ring-yellow-300', idleClass: 'bg-yellow-50 text-yellow-900 border-yellow-300 hover:bg-yellow-100' },
-                            { code: 'PM', label: 'PM', activeClass: 'bg-[#ef4444] text-slate-950 border-slate-900 ring-2 ring-red-300', idleClass: 'bg-red-50 text-red-900 border-red-300 hover:bg-red-100' }
-                        ];
-
-                        levels.forEach(lvl => {
-                            const btn = document.createElement('button');
-                            btn.type = 'button';
-                            const isSelected = row.level === lvl.code;
-                            btn.className = `touch-btn flex-1 py-1.5 sm:py-1 rounded text-[11px] font-black border transition cursor-pointer ${isSelected ? lvl.activeClass : lvl.idleClass}`;
-                            btn.textContent = isSelected ? `✓ ${lvl.label}` : lvl.label;
-                            btn.title = isSelected ? `Quitar marca ${lvl.label}` : `Marcar como ${lvl.label}`;
-                            btn.onclick = () => toggleLevel(areaIdx, rowIdx, lvl.code);
-                            levelsGroup.appendChild(btn);
-                        });
-
-                        controlsLine.appendChild(levelsGroup);
-                        rowItem.appendChild(controlsLine);
-                        rowsList.appendChild(rowItem);
-                    });
+        function cargarAlumnosGuardados() {
+            let cargados = null;
+            try {
+                const raw = localStorage.getItem(ALUMNOS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) cargados = parsed;
                 }
+            } catch (e) {}
+            if (!cargados) {
+                const winBak = cargarRespaldoWindowName();
+                if (winBak && Array.isArray(winBak.alumnos)) cargados = winBak.alumnos;
+            }
+            alumnosLista = Array.isArray(cargados) ? cargados.map(a => ({ ...a, sexo: a.sexo || 'F' })) : [];
+            renderSelectorAlumnos();
+        }
 
-                areaCard.appendChild(rowsList);
-                container.appendChild(areaCard);
+        function guardarListaAlumnosStorage() {
+            try {
+                localStorage.setItem(ALUMNOS_STORAGE_KEY, JSON.stringify(alumnosLista));
+            } catch (e) {}
+            guardarRespaldoWindowName();
+            guardarDatoApp('boletin_alumnos', alumnosLista);
+        }
+
+        function renderSelectorAlumnos(selectedId = '') {
+            const sel = document.getElementById('sel-alumno');
+            const contSel = document.getElementById('contador-alumnos-selector');
+            const badgeHeader = document.getElementById('badge-total-alumnos-header');
+            if (contSel) contSel.textContent = alumnosLista.length;
+            if (badgeHeader) badgeHeader.textContent = alumnosLista.length;
+            if (!sel) return;
+            const currentVal = selectedId !== '' ? selectedId : sel.value;
+            sel.innerHTML = `<option value="">-- Escoger alumno (${alumnosLista.length} registrados) --</option>`;
+            alumnosLista.forEach((alu, idx) => {
+                const opt = document.createElement('option');
+                opt.value = alu.id;
+                opt.textContent = `${idx + 1}. ${alu.apellidos}, ${alu.nombres} (${alu.grado}° "${alu.seccion}")`;
+                sel.appendChild(opt);
             });
+            if (currentVal && alumnosLista.some(a => a.id === currentVal)) sel.value = currentVal;
+            else sel.value = '';
         }
 
-        function toggleLevel(areaIdx, rowIdx, levelCode) {
-            const current = areasData[areaIdx].rows[rowIdx].level;
-            areasData[areaIdx].rows[rowIdx].level = current === levelCode ? null : levelCode;
-            renderAreasEditor();
-            updatePreview();
-        }
-
-        // =========================================================================
-        // CÁLCULO DE ASISTENCIA
-        // =========================================================================
-        function calcularAsistencia() {
-            const habilesRaw = document.getElementById('inp-habiles').value;
-            const asistRaw = document.getElementById('inp-asistencia').value;
-            const habiles = parseFloat(habilesRaw);
-            const asistencia = parseFloat(asistRaw);
-
-            if (habilesRaw === '' && asistRaw === '') {
-                document.getElementById('inp-inasistencia').value = '';
-                document.getElementById('inp-porcentaje').value = '';
+        function seleccionarAlumno(alumnoId) {
+            const infoEl = document.getElementById('alumno-info-extra');
+            if (!alumnoId) {
+                document.getElementById('inp-alumno').value = '';
+                document.getElementById('inp-grado').value = '';
+                document.getElementById('inp-seccion').value = '';
+                document.getElementById('inp-representante').value = '';
+                if (infoEl) { infoEl.textContent = ''; infoEl.classList.add('hidden'); }
                 updatePreview();
                 return;
             }
-            const h = isNaN(habiles) ? 0 : Math.max(0, habiles);
-            const a = isNaN(asistencia) ? 0 : Math.max(0, asistencia);
-            const inasistencia = Math.max(0, h - a);
-            document.getElementById('inp-inasistencia').value = inasistencia;
+            const alu = alumnosLista.find(item => item.id === alumnoId);
+            if (!alu) return;
+            sexoActual = alu.sexo === 'M' ? 'M' : 'F';
+            sexoFiltroSugerencia = sexoActual;
+            actualizarBotonesFiltroSexoSugerencia();
+            renderSelectSugerencias();
 
-            if (h > 0) {
-                const pct = (inasistencia / h) * 100;
-                document.getElementById('inp-porcentaje').value = pct.toFixed(1).replace('.', ',') + '%';
+            document.getElementById('inp-alumno').value = `${alu.apellidos}, ${alu.nombres}`.toUpperCase();
+            document.getElementById('inp-grado').value = alu.grado || '';
+            document.getElementById('inp-seccion').value = (alu.seccion || '').toUpperCase();
+            document.getElementById('inp-representante').value = (alu.repNombre || '').toUpperCase();
+
+            if (infoEl) {
+                const detalles = [];
+                if (alu.repCedula) detalles.push(`C.I. Rep.: ${alu.repCedula}`);
+                if (alu.repTelefono) detalles.push(`Tel.: ${alu.repTelefono}`);
+                if (detalles.length > 0) { infoEl.textContent = detalles.join(' · '); infoEl.classList.remove('hidden'); }
+                else infoEl.classList.add('hidden');
+            }
+            updatePreview();
+        }
+
+        function cargarOpcionesPersonalizadas() {
+            let encontrados = null;
+            try {
+                const raw = localStorage.getItem(OPCIONES_STORAGE_KEY);
+                if (raw) encontrados = normalizarEstructuraBancos(JSON.parse(raw));
+            } catch (e) {}
+            if (!encontrados) {
+                const winBak = cargarRespaldoWindowName();
+                if (winBak && winBak.bancos) encontrados = normalizarEstructuraBancos(winBak.bancos);
+            }
+            bancosPorMomento = encontrados || crearBancosInicialesPorMomento();
+            actualizarBotonesFiltroSexoSugerencia();
+            renderSelectApreciaciones();
+            renderSelectSugerencias();
+        }
+
+        function guardarOpcionesPersonalizadasStorage() {
+            try {
+                localStorage.setItem(OPCIONES_STORAGE_KEY, JSON.stringify(bancosPorMomento));
+            } catch (e) {}
+            guardarRespaldoWindowName();
+            guardarConfiguracionMomentosEnNube(false);
+        }
+
+        function renderSelectApreciaciones() {
+            const sel = document.getElementById('sel-apreciacion');
+            if (!sel) return;
+            const lista = bancosPorMomento[momentoActual]?.apreciaciones || [];
+            sel.innerHTML = lista.length > 0
+                ? `<option value="">-- Escoger apreciación (${momentoActual}) --</option>`
+                : `<option value="">-- Sin apreciaciones en ${momentoActual} (cargar en MOMENTOS) --</option>`;
+
+            lista.forEach((texto, idx) => {
+                const opt = document.createElement('option');
+                opt.value = texto;
+                opt.textContent = `${idx + 1}. ${texto.length > 78 ? texto.slice(0, 78) + '...' : texto}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function aplicarApreciacionSeleccionada(texto) {
+            if (!texto) return;
+            apreciacionesSeleccionadasActivas.push(texto);
+            document.getElementById('sel-apreciacion').value = '';
+            sincronizarApreciacionesDesdeLista();
+        }
+
+        function renderSelectSugerencias() {
+            const sel = document.getElementById('sel-sugerencia');
+            if (!sel) return;
+            const lista = bancosPorMomento[momentoActual]?.sugerencias || [];
+            sel.innerHTML = lista.length > 0
+                ? `<option value="">-- Seleccionar sugerencia (${momentoActual}) --</option>`
+                : `<option value="">-- Sin sugerencias en ${momentoActual} (cargar en MOMENTOS) --</option>`;
+
+            lista.forEach((texto, idx) => {
+                const formateada = formatearSugerenciaConSexo(texto, sexoFiltroSugerencia);
+                const opt = document.createElement('option');
+                opt.value = texto;
+                opt.textContent = `${idx + 1}. ${formateada.length > 75 ? formateada.slice(0, 75) + '...' : formateada}`;
+                sel.appendChild(opt);
+            });
+        }
+
+        function aplicarSugerenciaSeleccionada(texto) {
+            if (!texto) return;
+            const formateada = formatearSugerenciaConSexo(texto, sexoFiltroSugerencia);
+            if (!formateada) return;
+            sugerenciasSeleccionadasActivas.push(formateada);
+            document.getElementById('sel-sugerencia').value = '';
+            sincronizarSugerenciasDesdeLista();
+        }
+
+        function calcularAsistencia() {
+            const habiles = parseFloat(document.getElementById('inp-habiles').value);
+            const asistencia = parseFloat(document.getElementById('inp-asistencia').value);
+            if (!isNaN(habiles) && !isNaN(asistencia) && habiles > 0) {
+                const inasistencia = Math.max(0, habiles - asistencia);
+                document.getElementById('inp-inasistencia').value = inasistencia;
+                document.getElementById('inp-porcentaje').value = `${((inasistencia / habiles) * 100).toFixed(1).replace('.', ',')}%`;
+            } else if (!isNaN(habiles) && habiles === 0) {
+                document.getElementById('inp-inasistencia').value = 0;
+                document.getElementById('inp-porcentaje').value = '0%';
             } else {
-                document.getElementById('inp-porcentaje').value = '0,0%';
+                document.getElementById('inp-porcentaje').value = '';
             }
             updatePreview();
         }
 
         function calcularDesdeInasistencia() {
-            const habilesRaw = document.getElementById('inp-habiles').value;
-            const inasistRaw = document.getElementById('inp-inasistencia').value;
-            const h = parseFloat(habilesRaw);
-            const i = parseFloat(inasistRaw);
-
-            if (!isNaN(h) && h >= 0 && !isNaN(i) && i >= 0) {
-                const asist = Math.max(0, h - i);
-                document.getElementById('inp-asistencia').value = asist;
-                const pct = h > 0 ? (i / h) * 100 : 0;
-                document.getElementById('inp-porcentaje').value = pct.toFixed(1).replace('.', ',') + '%';
+            const habiles = parseFloat(document.getElementById('inp-habiles').value);
+            const inasistencia = parseFloat(document.getElementById('inp-inasistencia').value);
+            if (!isNaN(habiles) && !isNaN(inasistencia) && habiles > 0) {
+                document.getElementById('inp-porcentaje').value = `${((inasistencia / habiles) * 100).toFixed(1).replace('.', ',')}%`;
+            } else {
+                document.getElementById('inp-porcentaje').value = '';
             }
             updatePreview();
         }
 
-        function formatearFechaParaBoletin(valorFecha) {
-            if (!valorFecha) return '';
-            const partes = valorFecha.split('-');
-            if (partes.length === 3) return `${partes[2]}/${partes[1]}/${partes[0]}`;
-            return valorFecha;
+        function obtenerEstiloArea(area, areaIdx) {
+            const paletas = [
+                { accentBg: '#eff6ff', rowTint: '#f8fbff', badgeColor: '#1d4ed8' },
+                { accentBg: '#fefce8', rowTint: '#fffef5', badgeColor: '#a16207' },
+                { accentBg: '#ecfdf5', rowTint: '#f6fef9', badgeColor: '#047857' },
+                { accentBg: '#fff7ed', rowTint: '#fffbf5', badgeColor: '#c2410c' },
+                { accentBg: '#fdf2f8', rowTint: '#fef9fc', badgeColor: '#be185d' }
+            ];
+            const fallback = paletas[areaIdx % paletas.length];
+            return { accentBg: area.accentBg || fallback.accentBg, rowTint: area.rowTint || fallback.rowTint, badgeColor: area.badgeColor || fallback.badgeColor };
+        }
+
+        function renderAreasEditor() {
+            const container = document.getElementById('areas-editor-container');
+            container.innerHTML = '';
+            areasData.forEach((area, areaIdx) => {
+                const estilo = obtenerEstiloArea(area, areaIdx);
+                const indicadores = area.rows.filter(r => r.text && r.text.trim() !== '');
+                if (indicadores.length === 0) return;
+
+                const card = document.createElement('div');
+                card.className = 'rounded-lg border border-slate-300 bg-white p-3 space-y-2.5 shadow-2xs';
+                card.style.borderLeft = `4px solid ${estilo.badgeColor}`;
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200 px-2.5 py-1.5 rounded';
+                header.style.backgroundColor = estilo.accentBg;
+
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'text-xs font-extrabold flex items-center gap-1.5 truncate';
+                titleSpan.style.color = estilo.badgeColor;
+                titleSpan.innerHTML = `<span class="inline-block w-2 h-2 rounded-full shrink-0" style="background-color: ${estilo.badgeColor}"></span><span class="truncate">${area.name}</span>`;
+
+                const countBadge = document.createElement('span');
+                countBadge.className = 'text-[10px] font-bold text-slate-600 bg-white/90 px-2 py-0.5 rounded border border-slate-200 shrink-0';
+                countBadge.textContent = `${indicadores.length} ind.`;
+
+                header.appendChild(titleSpan);
+                header.appendChild(countBadge);
+                card.appendChild(header);
+
+                area.rows.forEach((row, rowIdx) => {
+                    if (!row.text || !row.text.trim()) return;
+
+                    const rowDiv = document.createElement('div');
+                    rowDiv.className = 'p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2';
+
+                    const textLabel = document.createElement('div');
+                    textLabel.className = 'text-xs font-medium text-slate-800 leading-snug flex-1';
+                    textLabel.innerHTML = `<span class="font-bold text-slate-400 mr-1">${rowIdx + 1}.</span>${limpiarTerminosExcluidos(row.text)}`;
+
+                    const btnGroup = document.createElement('div');
+                    btnGroup.className = 'grid grid-cols-3 sm:flex items-center gap-1.5 shrink-0';
+
+                    ['MA', 'CM', 'PM'].forEach(level => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.textContent = level;
+                        const isActive = row.level === level;
+                        let activeClasses = '';
+                        if (level === 'MA') activeClasses = isActive ? 'bg-[#16a34a] text-slate-950 border-slate-950 font-black ring-2 ring-slate-900/30' : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100';
+                        if (level === 'CM') activeClasses = isActive ? 'bg-[#facc15] text-slate-950 border-slate-950 font-black ring-2 ring-slate-900/30' : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100';
+                        if (level === 'PM') activeClasses = isActive ? 'bg-[#ef4444] text-slate-950 border-slate-950 font-black ring-2 ring-slate-900/30' : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100';
+                        btn.className = `px-3 py-2 sm:px-2.5 sm:py-1 text-xs sm:text-[11px] font-bold rounded-md border transition cursor-pointer text-center ${activeClasses}`;
+                        btn.onclick = () => setIndicatorLevel(areaIdx, rowIdx, level);
+                        btnGroup.appendChild(btn);
+                    });
+
+                    rowDiv.appendChild(textLabel);
+                    rowDiv.appendChild(btnGroup);
+                    card.appendChild(rowDiv);
+                });
+
+                container.appendChild(card);
+            });
+
+            if (container.children.length === 0) {
+                const emptyAll = document.createElement('div');
+                emptyAll.className = 'text-xs text-slate-500 italic bg-white p-3.5 rounded-lg border border-dashed border-slate-300 text-center';
+                emptyAll.innerHTML = `No hay indicadores cargados desde la nube para <strong>${momentoActual}</strong>. Ábrelos y agrégalos en el botón <strong>MOMENTOS</strong>.`;
+                container.appendChild(emptyAll);
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function setIndicatorLevel(areaIdx, rowIdx, level) {
+            areasData[areaIdx].rows[rowIdx].level = areasData[areaIdx].rows[rowIdx].level === level ? null : level;
+            renderAreasEditor();
+            updatePreview();
+        }
+
+        function handleImageFallback(imgElement, assetKey) {
+            if (!imgElement || imgElement.dataset.fallbackApplied === 'true') return;
+            imgElement.dataset.fallbackApplied = 'true';
+            imgElement.src = FALLBACK_SVGS[assetKey] || FALLBACK_SVGS.ilustracion;
+        }
+
+        function aplicarAssetsEnVistaPrevia() {
+            const map = [
+                ['prev-logo-sec', customAssetsCache.secretaria || DEFAULT_ASSETS.secretaria],
+                ['prev-escudo-der', customAssetsCache.escudoDer || DEFAULT_ASSETS.escudoDer],
+                ['prev-bandera-1', customAssetsCache.bandera || DEFAULT_ASSETS.bandera],
+                ['prev-bandera-2', customAssetsCache.bandera || DEFAULT_ASSETS.bandera],
+                ['prev-bandera-3', customAssetsCache.bandera || DEFAULT_ASSETS.bandera],
+                ['prev-bandera-4', customAssetsCache.bandera || DEFAULT_ASSETS.bandera],
+                ['prev-ilustracion', customAssetsCache.ilustracion || DEFAULT_ASSETS.ilustracion]
+            ];
+            map.forEach(([id, src]) => {
+                const el = document.getElementById(id);
+                if (el) { el.dataset.fallbackApplied = 'false'; el.src = src; }
+            });
+        }
+
+        function guardarAssetsCache() {
+            try {
+                localStorage.setItem(ASSETS_STORAGE_KEY, JSON.stringify(customAssetsCache));
+            } catch (e) {}
+            guardarRespaldoWindowName();
+        }
+
+        function cargarAssetsCache() {
+            try {
+                const raw = localStorage.getItem(ASSETS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        customAssetsCache = { ...customAssetsCache, ...parsed };
+                    }
+                }
+            } catch (e) {}
+            cargarRespaldoWindowName();
+            aplicarAssetsEnVistaPrevia();
+        }
+
+        function guardarRespaldoWindowName() {
+            try {
+                const paquete = {
+                    ts: Date.now(),
+                    estado: {
+                        momentoActual,
+                        momentosStore,
+                        anio: document.getElementById('inp-anio')?.value || '',
+                        alumnoId: document.getElementById('sel-alumno')?.value || '',
+                        sexoActual,
+                        sexoFiltroSugerencia,
+                        alumno: document.getElementById('inp-alumno')?.value || '',
+                        grado: document.getElementById('inp-grado')?.value || '',
+                        seccion: document.getElementById('inp-seccion')?.value || '',
+                        fecha: document.getElementById('inp-fecha')?.value || '',
+                        representante: document.getElementById('inp-representante')?.value || '',
+                        docente: document.getElementById('inp-docente')?.value || MASTER_CONFIG_PREDETERMINADA.docente,
+                        director: document.getElementById('inp-director')?.value || MASTER_CONFIG_PREDETERMINADA.director,
+                        membrete: document.getElementById('inp-membrete')?.value || '',
+                        lema: document.getElementById('inp-lema')?.value || '',
+                        tamanoIlustracion: tamanoIlustracionPx
+                    },
+                    alumnos: alumnosLista,
+                    bancos: bancosPorMomento,
+                    assets: customAssetsCache
+                };
+                const jsonStr = JSON.stringify(paquete);
+                if (jsonStr.length < 4500000) {
+                    window.name = WINDOW_BACKUP_PREFIX + jsonStr;
+                }
+            } catch (e) {}
+        }
+
+        function cargarRespaldoWindowName() {
+            try {
+                if (typeof window.name !== 'string' || !window.name.startsWith(WINDOW_BACKUP_PREFIX)) return null;
+                const parsed = JSON.parse(window.name.slice(WINDOW_BACKUP_PREFIX.length));
+                if (!parsed || typeof parsed !== 'object') return null;
+                if (parsed.assets && typeof parsed.assets === 'object') {
+                    customAssetsCache = { ...customAssetsCache, ...parsed.assets };
+                }
+                return parsed;
+            } catch (e) {
+                return null;
+            }
         }
 
         function obtenerFechaLocalISO() {
-            const d = new Date();
-            const y = d.getFullYear();
-            const m = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${y}-${m}-${day}`;
+            const ahora = new Date();
+            const offsetMs = ahora.getTimezoneOffset() * 60000;
+            return new Date(ahora.getTime() - offsetMs).toISOString().split('T')[0];
         }
 
-        // =========================================================================
-        // ACTUALIZACIÓN DE LA VISTA PREVIA (HOJA 1 Y HOJA 2)
-        // =========================================================================
-        function obtenerEstiloArea(area, areaIdx) {
-            const defaults = crearAreasBase();
-            const base = defaults.find(d => d.id === area.id) || defaults[areaIdx % defaults.length];
-            return {
-                accentBg: area.accentBg || base.accentBg,
-                rowTint: area.rowTint || base.rowTint,
-                badgeColor: area.badgeColor || base.badgeColor
-            };
+        function establecerFechaZonaHorariaLocal() {
+            const fechaInput = document.getElementById('inp-fecha');
+            if (fechaInput) fechaInput.value = obtenerFechaLocalISO();
+        }
+
+        function formatearFechaParaBoletin(valorFecha) {
+            if (!valorFecha) return '';
+            const partes = String(valorFecha).split('-');
+            return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : valorFecha;
         }
 
         function updatePreview() {
-            const momento = document.getElementById('inp-momento').value;
-            const anio = document.getElementById('inp-anio').value;
+            const momento = document.getElementById('inp-momento').value || 'I MOMENTO';
+            momentoActual = momento;
+            const anio = document.getElementById('inp-anio').value || '';
             const proyecto = document.getElementById('inp-proyecto').value.trim();
-            const alumno = document.getElementById('inp-alumno').value;
-            const grado = document.getElementById('inp-grado').value;
-            const seccion = document.getElementById('inp-seccion').value;
+            const alumno = document.getElementById('inp-alumno').value || '';
+            const grado = document.getElementById('inp-grado').value || '';
+            const seccion = document.getElementById('inp-seccion').value || '';
             const fecha = formatearFechaParaBoletin(document.getElementById('inp-fecha').value);
-            const representante = document.getElementById('inp-representante').value;
-            const docente = document.getElementById('inp-docente').value;
-            const director = document.getElementById('inp-director').value;
-            const apreciacion = document.getElementById('inp-apreciacion').value;
-            const sugerencias = document.getElementById('inp-sugerencias').value;
-            const habiles = document.getElementById('inp-habiles').value;
-            const asistencia = document.getElementById('inp-asistencia').value;
-            const inasistencia = document.getElementById('inp-inasistencia').value;
-            const porcentaje = document.getElementById('inp-porcentaje').value;
-            const membrete = document.getElementById('inp-membrete').value;
+            const representante = document.getElementById('inp-representante').value || '';
+            const docente = document.getElementById('inp-docente').value.trim() || MASTER_CONFIG_PREDETERMINADA.docente;
+            const director = document.getElementById('inp-director').value.trim() || MASTER_CONFIG_PREDETERMINADA.director;
+            document.getElementById('inp-docente').value = docente;
+            document.getElementById('inp-director').value = director;
+
+            const apreciacion = document.getElementById('inp-apreciacion').value || '';
+            const sugerencias = document.getElementById('inp-sugerencias').value || '';
+            const habiles = document.getElementById('inp-habiles').value || '';
+            const asistencia = document.getElementById('inp-asistencia').value || '';
+            const inasistencia = document.getElementById('inp-inasistencia').value || '';
+            const porcentaje = document.getElementById('inp-porcentaje').value || '';
+            const membrete = document.getElementById('inp-membrete').value || '';
             const lema = document.getElementById('inp-lema').value || '“BICENTENARIO DE LA UNIDAD AMERICANA: CONGRESO ANFICTIÓNICO DE PANAMÁ”';
 
             document.getElementById('prev-momento').textContent = momento;
@@ -4956,345 +4124,229 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             document.getElementById('prev-docente').textContent = docente;
             document.getElementById('prev-fecha').textContent = fecha;
             document.getElementById('prev-director').textContent = director;
-            document.getElementById('prev-membrete').textContent = membrete;
-
             document.getElementById('prev-apreciacion').textContent = apreciacion;
             document.getElementById('prev-sugerencias').textContent = sugerencias;
             document.getElementById('prev-habiles').textContent = habiles;
             document.getElementById('prev-asistencia').textContent = asistencia;
             document.getElementById('prev-inasistencia').textContent = inasistencia;
             document.getElementById('prev-porcentaje').textContent = porcentaje;
-
+            document.getElementById('prev-membrete').textContent = membrete;
             document.querySelectorAll('.prev-lema-text').forEach(el => { el.textContent = lema; });
 
+            guardarDatosEnMomentoActual();
+            actualizarBotonesMomentosUI();
+            renderPreviewIndicatorsTable();
+            guardarLocal();
+        }
+
+        function renderPreviewIndicatorsTable() {
             const tbody = document.getElementById('prev-indicators-tbody');
             tbody.innerHTML = '';
-
             const areasConFilas = areasData.filter(a => Array.isArray(a.rows) && a.rows.length > 0);
             if (areasConFilas.length === 0) {
                 const trEmpty = document.createElement('tr');
-                trEmpty.innerHTML = `<td colspan="5" class="py-6 px-3 text-center text-[10px] text-slate-400 italic">Sin indicadores cargados para ${momento}.</td>`;
+                trEmpty.innerHTML = `
+                    <td colspan="5" class="py-6 px-3 text-center text-[10px] text-slate-400 italic">
+                        Sin indicadores cargados para ${momentoActual}. Agrégalos desde el botón MOMENTOS para guardarlos en la nube.
+                    </td>
+                `;
                 tbody.appendChild(trEmpty);
-            } else {
-                areasConFilas.forEach((area, areaIdx) => {
-                    const rowCount = area.rows.length;
-                    const estilo = obtenerEstiloArea(area, areaIdx);
-                    area.rows.forEach((row, idx) => {
-                        const tr = document.createElement('tr');
-                        tr.className = `text-[9.5px] text-slate-950 ${areaIdx > 0 && idx === 0 ? 'area-divider-top' : ''}`;
-                        tr.style.backgroundColor = estilo.rowTint;
-
-                        if (idx === 0) {
-                            const tdArea = document.createElement('td');
-                            tdArea.rowSpan = rowCount;
-                            tdArea.className = 'px-1.5 py-1 text-center font-extrabold leading-tight align-middle';
-                            tdArea.style.backgroundColor = estilo.accentBg;
-                            tdArea.style.borderLeft = `4px solid ${estilo.badgeColor}`;
-                            tdArea.textContent = area.name;
-                            tr.appendChild(tdArea);
-                        }
-
-                        const tdInd = document.createElement('td');
-                        tdInd.className = 'px-2 py-1 align-middle leading-snug min-h-[21px] h-[21px] font-medium text-slate-900';
-                        tdInd.style.backgroundColor = estilo.rowTint;
-                        tdInd.textContent = limpiarTerminosExcluidos(row.text);
-                        tr.appendChild(tdInd);
-
-                        ['MA', 'CM', 'PM'].forEach(lvl => {
-                            const tdMark = document.createElement('td');
-                            tdMark.className = 'text-center align-middle font-black text-[9.5px] h-[21px]';
-                            if (row.level === lvl) {
-                                tdMark.style.backgroundColor = lvl === 'MA' ? '#16a34a' : (lvl === 'CM' ? '#facc15' : '#ef4444');
-                                tdMark.style.color = '#0f172a';
-                                tdMark.textContent = '✓';
-                            } else {
-                                tdMark.style.backgroundColor = estilo.rowTint;
-                                tdMark.textContent = '';
-                            }
-                            tr.appendChild(tdMark);
-                        });
-
-                        tbody.appendChild(tr);
-                    });
-                });
+                return;
             }
+            areasConFilas.forEach((area, areaIdx) => {
+                const rowCount = area.rows.length;
+                const estilo = obtenerEstiloArea(area, areaIdx);
+                area.rows.forEach((row, idx) => {
+                    const tr = document.createElement('tr');
+                    tr.className = `text-[9.5px] text-slate-950 ${areaIdx > 0 && idx === 0 ? 'area-divider-top' : ''}`;
+                    tr.style.backgroundColor = estilo.rowTint;
 
-            guardarDatosEnMomentoActual();
-            guardarEvaluacionAlumnoActual();
-            guardarLocal();
-            requestAnimationFrame(ajustarEscalaHojasResponsive);
-        }
+                    if (idx === 0) {
+                        const tdArea = document.createElement('td');
+                        tdArea.rowSpan = rowCount;
+                        tdArea.className = 'px-1.5 py-1 text-center font-extrabold leading-tight align-middle';
+                        tdArea.style.backgroundColor = estilo.accentBg;
+                        tdArea.style.borderLeft = `4px solid ${estilo.badgeColor}`;
+                        tdArea.textContent = area.name;
+                        tr.appendChild(tdArea);
+                    }
 
-        // =========================================================================
-        // IMÁGENES / ESCUDOS Y RESPALDO LOCAL
-        // =========================================================================
-        function handleImageFallback(imgElement, assetKey) {
-            if (!imgElement || imgElement.dataset.fallbackApplied === 'true') return;
-            imgElement.dataset.fallbackApplied = 'true';
-            imgElement.src = FALLBACK_SVGS[assetKey] || FALLBACK_SVGS.bandera;
-        }
+                    const tdInd = document.createElement('td');
+                    tdInd.className = 'px-2 py-1 align-middle leading-snug min-h-[21px] h-[21px] font-medium text-slate-900';
+                    tdInd.style.backgroundColor = estilo.rowTint;
+                    tdInd.textContent = limpiarTerminosExcluidos(row.text || '');
+                    tr.appendChild(tdInd);
 
-        function aplicarSrcAElementoImagen(imgEl, assetKey, nuevaSrc) {
-            if (!imgEl) return;
-            imgEl.dataset.fallbackApplied = 'false';
-            imgEl.onerror = () => handleImageFallback(imgEl, assetKey);
-            imgEl.src = nuevaSrc;
-        }
-
-        function aplicarAssetsEnVista(assetsObj) {
-            const mapa = {
-                secretaria: ['prev-logo-sec'],
-                escudoDer: ['prev-escudo-der'],
-                bandera: ['prev-bandera-1', 'prev-bandera-2', 'prev-bandera-3', 'prev-bandera-4'],
-                ilustracion: ['prev-ilustracion']
-            };
-            Object.keys(mapa).forEach(key => {
-                const src = (assetsObj && assetsObj[key]) ? assetsObj[key] : DEFAULT_ASSETS[key];
-                mapa[key].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) aplicarSrcAElementoImagen(el, key, src);
+                    [['MA', '#16a34a'], ['CM', '#facc15'], ['PM', '#ef4444']].forEach(([lvl, color]) => {
+                        const td = document.createElement('td');
+                        td.className = 'text-center align-middle font-black text-[9.5px] h-[21px]';
+                        if (row.level === lvl) {
+                            td.style.backgroundColor = color;
+                            td.style.color = '#0f172a';
+                            td.textContent = '✓';
+                        } else {
+                            td.style.backgroundColor = estilo.rowTint;
+                        }
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
                 });
             });
         }
 
-        function subirImagenPersonalizada(key, inputEl) {
-            const file = inputEl.files && inputEl.files[0];
+        function subirImagenPersonalizada(tipo, inputFile) {
+            const file = inputFile.files && inputFile.files[0];
             if (!file) return;
-            if (!file.type.startsWith('image/')) { showToast('Seleccione un archivo de imagen válido.', 'error'); return; }
-            if (file.size > 2 * 1024 * 1024) { showToast('La imagen supera el límite de 2 MB.', 'error'); return; }
-
             const reader = new FileReader();
-            reader.onload = function (e) {
-                const dataUrl = e.target.result;
-                customAssetsCache[key] = dataUrl;
-                const obj = {};
-                obj[key] = dataUrl;
-                aplicarAssetsEnVista({ ...customAssetsCache, ...obj });
-                try { localStorage.setItem(ASSETS_STORAGE_KEY, JSON.stringify(customAssetsCache)); } catch (err) {}
+            reader.onload = function(e) {
+                if (Object.prototype.hasOwnProperty.call(customAssetsCache, tipo)) {
+                    customAssetsCache[tipo] = e.target.result;
+                    guardarAssetsCache();
+                }
+                aplicarAssetsEnVistaPrevia();
                 showToast('Imagen actualizada.');
             };
             reader.readAsDataURL(file);
-            inputEl.value = '';
         }
 
         function restaurarEscudosDefecto() {
             customAssetsCache = { secretaria: null, escudoDer: null, bandera: null, ilustracion: null };
             try { localStorage.removeItem(ASSETS_STORAGE_KEY); } catch (e) {}
-            aplicarAssetsEnVista(DEFAULT_ASSETS);
+            aplicarAssetsEnVistaPrevia();
             showToast('Escudos e ilustraciones restaurados.');
         }
 
         let nubeCargaCompletada = false;
         let hayCambiosLocalesRecientes = false;
 
-        function guardarRespaldoWindowName() {
-            try {
-                const snap = {
-                    estado: construirPayloadEstado(),
-                    alumnos: alumnosLista,
-                    bancos: bancosPorMomento,
-                    ts: Date.now()
-                };
-                const raw = JSON.stringify(snap);
-                if (raw.length < 1800000) {
-                    window.name = WINDOW_BACKUP_PREFIX + raw;
-                }
-            } catch (e) {}
-        }
-
-        function leerRespaldoWindowName() {
-            try {
-                if (typeof window.name === 'string' && window.name.startsWith(WINDOW_BACKUP_PREFIX)) {
-                    const raw = window.name.slice(WINDOW_BACKUP_PREFIX.length);
-                    return JSON.parse(raw);
-                }
-            } catch (e) {}
-            return null;
-        }
-
         function guardarLocal() {
+            guardarDatosEnMomentoActual();
             try {
-                hayCambiosLocalesRecientes = true;
-                const payload = construirPayloadEstado();
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(construirPayloadEstado()));
                 localStorage.setItem(ALUMNOS_STORAGE_KEY, JSON.stringify(alumnosLista));
                 localStorage.setItem(OPCIONES_STORAGE_KEY, JSON.stringify(bancosPorMomento));
-                guardarRespaldoWindowName();
             } catch (e) {}
-            programarGuardadoSupabase();
+            guardarRespaldoWindowName();
+            if (nubeCargaCompletada) {
+                hayCambiosLocalesRecientes = true;
+                programarGuardadoSupabase();
+            }
         }
 
         function aplicarEstadoDesdeObjeto(data, esDesdeNube = false) {
-            if (!data || typeof data !== 'object') return;
-            bancosPorMomento = normalizarEstructuraBancos(data.bancosPorMomento || bancosPorMomento);
-            if (data.evaluacionesPorAlumnoMomento && typeof data.evaluacionesPorAlumnoMomento === 'object') {
-                evaluacionesPorAlumnoMomento = {
-                    ...evaluacionesPorAlumnoMomento,
-                    ...data.evaluacionesPorAlumnoMomento
-                };
-            }
+            if (!data || typeof data !== 'object') return false;
 
-            const momentosValidos = ['I MOMENTO', 'II MOMENTO', 'III MOMENTO'];
-            const momDestino = momentosValidos.includes(data.momentoActual) ? data.momentoActual : 'I MOMENTO';
-            momentoActual = momDestino;
-            document.getElementById('inp-momento').value = momDestino;
-
-            momentosStore = {
-                'I MOMENTO': crearEstadoMomentoVacio('I MOMENTO'),
-                'II MOMENTO': crearEstadoMomentoVacio('II MOMENTO'),
-                'III MOMENTO': crearEstadoMomentoVacio('III MOMENTO')
-            };
-
-            if (data.momentosStore && typeof data.momentosStore === 'object') {
-                momentosValidos.forEach(m => {
-                    const mData = data.momentosStore[m];
-                    if (mData) {
-                        const nivelesPorArea = {};
-                        (mData.areasData || []).forEach(a => {
-                            nivelesPorArea[a.id] = {};
+            if (data.momentosStore) {
+                ['I MOMENTO', 'II MOMENTO', 'III MOMENTO'].forEach(mom => {
+                    if (data.momentosStore[mom]) {
+                        const cargadoMom = { ...crearEstadoMomentoVacio(mom), ...data.momentosStore[mom] };
+                        const nivelesCargados = {};
+                        (cargadoMom.areasData || []).forEach(a => {
+                            nivelesCargados[a.id] = {};
                             (a.rows || []).forEach((r, idx) => {
-                                if (r.text) nivelesPorArea[a.id][limpiarTerminosExcluidos(r.text)] = r.level || null;
-                                nivelesPorArea[a.id][`__idx_${idx}`] = r.level || null;
+                                if (r.text) nivelesCargados[a.id][limpiarTerminosExcluidos(r.text)] = r.level || null;
+                                nivelesCargados[a.id][`__idx_${idx}`] = r.level || null;
                             });
                         });
-                        momentosStore[m] = {
-                            proyecto: mData.proyecto || '',
-                            apreciacion: mData.apreciacion || '',
-                            apreciacionesItems: Array.isArray(mData.apreciacionesItems) ? mData.apreciacionesItems : (mData.apreciacion ? [mData.apreciacion] : []),
-                            sugerencias: mData.sugerencias || '',
-                            sugerenciasItems: Array.isArray(mData.sugerenciasItems) ? mData.sugerenciasItems : (mData.sugerencias ? mData.sugerencias.split('\n').map(s => s.replace(/^\s*•\s*/, '').trim()).filter(Boolean) : []),
-                            habiles: mData.habiles || '',
-                            asistencia: mData.asistencia || '',
-                            inasistencia: mData.inasistencia || '',
-                            porcentaje: mData.porcentaje || '',
-                            areasData: construirAreasPredeterminadasParaMomento(m, nivelesPorArea)
-                        };
+                        cargadoMom.areasData = construirAreasPredeterminadasParaMomento(mom, nivelesCargados);
+                        momentosStore[mom] = cargadoMom;
                     }
                 });
             }
 
-            momentosValidos.forEach(m => sincronizarIndicadoresPredeterminadosEnMomento(m));
-
-            const stActual = momentosStore[momDestino];
-            areasData = stActual.areasData;
-            apreciacionesSeleccionadasActivas = [...(stActual.apreciacionesItems || [])];
-            sugerenciasSeleccionadasActivas = [...(stActual.sugerenciasItems || [])];
-
-            document.getElementById('inp-proyecto').value = stActual.proyecto || '';
-            document.getElementById('inp-apreciacion').value = apreciacionesSeleccionadasActivas.join('\n');
-            document.getElementById('inp-sugerencias').value = sugerenciasSeleccionadasActivas.map(s => `• ${s}`).join('\n');
-            document.getElementById('inp-habiles').value = stActual.habiles || '';
-            document.getElementById('inp-asistencia').value = stActual.asistencia || '';
-            document.getElementById('inp-inasistencia').value = stActual.inasistencia || '';
-            document.getElementById('inp-porcentaje').value = stActual.porcentaje || '';
-
+            momentoActual = data.momentoActual || 'I MOMENTO';
             if (data.anio) document.getElementById('inp-anio').value = data.anio;
-            if (data.sexoActual === 'M' || data.sexoActual === 'F') sexoActual = data.sexoActual;
-            sexoFiltroSugerencia = (data.sexoFiltroSugerencia === 'M' || data.sexoFiltroSugerencia === 'F') ? data.sexoFiltroSugerencia : sexoActual;
 
-            renderSelectorAlumnos(data.alumnoId || '');
-            if (document.getElementById('sel-alumno')) {
-                document.getElementById('sel-alumno').dataset.prevId = data.alumnoId || '';
+            if (esDesdeNube) {
+                document.getElementById('sel-alumno').value = '';
+                document.getElementById('inp-alumno').value = '';
+                document.getElementById('inp-grado').value = '';
+                document.getElementById('inp-seccion').value = '';
+                document.getElementById('inp-representante').value = '';
+                const infoEl = document.getElementById('alumno-info-extra');
+                if (infoEl) { infoEl.textContent = ''; infoEl.classList.add('hidden'); }
+            } else if (data.alumnoId && alumnosLista.some(a => a.id === data.alumnoId)) {
+                document.getElementById('sel-alumno').value = data.alumnoId;
+                const alu = alumnosLista.find(a => a.id === data.alumnoId);
+                if (alu) {
+                    sexoActual = alu.sexo === 'M' ? 'M' : 'F';
+                    sexoFiltroSugerencia = sexoActual;
+                }
+            } else {
+                document.getElementById('sel-alumno').value = '';
+                if (data.sexoActual) sexoActual = data.sexoActual;
+                sexoFiltroSugerencia = sexoActual;
             }
-            document.getElementById('inp-alumno').value = data.alumno || '';
-            document.getElementById('inp-grado').value = data.grado || '';
-            document.getElementById('inp-seccion').value = data.seccion || '';
-            if (data.fecha) document.getElementById('inp-fecha').value = data.fecha;
-            document.getElementById('inp-representante').value = data.representante || '';
 
             if (!esDesdeNube) {
-                if (data.docente) document.getElementById('inp-docente').value = data.docente;
-                if (data.director) document.getElementById('inp-director').value = data.director;
-            } else {
-                const docActual = (document.getElementById('inp-docente').value || '').trim();
-                const dirActual = (document.getElementById('inp-director').value || '').trim();
-                if (!docActual && data.docente) document.getElementById('inp-docente').value = data.docente;
-                if (!dirActual && data.director) document.getElementById('inp-director').value = data.director;
+                if (data.alumno !== undefined) document.getElementById('inp-alumno').value = data.alumno;
+                if (data.grado !== undefined) document.getElementById('inp-grado').value = data.grado;
+                if (data.seccion !== undefined) document.getElementById('inp-seccion').value = data.seccion;
+                if (data.representante !== undefined) document.getElementById('inp-representante').value = data.representante;
             }
+            if (data.fecha) document.getElementById('inp-fecha').value = data.fecha;
+            if (data.docente) document.getElementById('inp-docente').value = data.docente;
+            else document.getElementById('inp-docente').value = MASTER_CONFIG_PREDETERMINADA.docente;
+
+            if (data.director) document.getElementById('inp-director').value = data.director;
+            else document.getElementById('inp-director').value = MASTER_CONFIG_PREDETERMINADA.director;
 
             if (data.membrete) document.getElementById('inp-membrete').value = data.membrete;
             if (data.lema) document.getElementById('inp-lema').value = data.lema;
-            if (typeof data.tamanoIlustracion === 'number') actualizarTamanoIlustracion(data.tamanoIlustracion, false);
 
-            actualizarBotonesMomentosUI();
-            renderSelectApreciaciones();
-            renderSelectSugerencias();
-            renderChipsApreciaciones();
-            renderChipsSugerencias();
-            renderAreasEditor();
+            actualizarTamanoIlustracion(data.tamanoIlustracion || 96, false);
+            actualizarBotonesFiltroSexoSugerencia();
+            cargarDatosDeMomento(momentoActual);
+            return true;
         }
 
         function cargarLocal() {
-            try {
-                const rawAssets = localStorage.getItem(ASSETS_STORAGE_KEY);
-                if (rawAssets) {
-                    const parsedAssets = JSON.parse(rawAssets);
-                    customAssetsCache = { ...customAssetsCache, ...parsedAssets };
-                    aplicarAssetsEnVista(customAssetsCache);
-                }
-            } catch (e) {}
-
-            try {
-                const rawOpciones = localStorage.getItem(OPCIONES_STORAGE_KEY);
-                if (rawOpciones) {
-                    bancosPorMomento = normalizarEstructuraBancos(JSON.parse(rawOpciones));
-                }
-            } catch (e) {}
-
-            try {
-                const rawAlumnos = localStorage.getItem(ALUMNOS_STORAGE_KEY);
-                if (rawAlumnos) {
-                    const parsedAlumnos = JSON.parse(rawAlumnos);
-                    if (Array.isArray(parsedAlumnos) && parsedAlumnos.length > 0) {
-                        alumnosLista = parsedAlumnos.map(a => ({ ...a, sexo: a.sexo || 'F' }));
-                    }
-                }
-            } catch (e) {}
-
-            let estadoAplicado = false;
+            let parsed = null;
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    aplicarEstadoDesdeObjeto(JSON.parse(raw), false);
-                    estadoAplicado = true;
-                }
+                if (raw) parsed = JSON.parse(raw);
             } catch (e) {}
 
-            if (!estadoAplicado) {
-                const respaldoWin = leerRespaldoWindowName();
-                if (respaldoWin && respaldoWin.estado) {
-                    if (Array.isArray(respaldoWin.alumnos) && respaldoWin.alumnos.length > 0) {
-                        alumnosLista = respaldoWin.alumnos;
-                    }
-                    if (respaldoWin.bancos) {
-                        bancosPorMomento = normalizarEstructuraBancos(respaldoWin.bancos);
-                    }
-                    aplicarEstadoDesdeObjeto(respaldoWin.estado, false);
-                } else {
-                    renderSelectorAlumnos('');
-                    actualizarBotonesMomentosUI();
-                    renderSelectApreciaciones();
-                    renderSelectSugerencias();
-                    renderChipsApreciaciones();
-                    renderChipsSugerencias();
-                    renderAreasEditor();
-                }
+            if (!parsed) {
+                const winBak = cargarRespaldoWindowName();
+                if (winBak && winBak.estado) parsed = winBak.estado;
+            }
+
+            if (parsed) {
+                aplicarEstadoDesdeObjeto(parsed);
+            } else {
+                document.getElementById('inp-docente').value = MASTER_CONFIG_PREDETERMINADA.docente;
+                document.getElementById('inp-director').value = MASTER_CONFIG_PREDETERMINADA.director;
+                cargarDatosDeMomento('I MOMENTO');
+                actualizarTamanoIlustracion(96, false);
             }
         }
 
         function confirmarLimpiar() {
             abrirModalConfirmacion(
-                `¿Limpiar datos del ${momentoActual}?`,
-                `Se limpiarán el proyecto, apreciación, sugerencias, asistencia y marcas del ${momentoActual} en la pantalla actual. La lista de estudiantes y los datos guardados en la nube no se borrarán.`,
-                'Limpiar Momento',
-                () => {
-                    const limpio = crearEstadoMomentoVacio(momentoActual, '');
-                    momentosStore[momentoActual] = limpio;
-                    areasData = limpio.areasData;
+                `¿Limpiar datos del estudiante en ${momentoActual}?`,
+                'Se limpiarán las sugerencias, apreciación, asistencia y las marcas MA/CM/PM del estudiante actual para evaluar al siguiente. El Proyecto de Aprendizaje, los indicadores fijos, los alumnos y las opciones guardadas en la nube se conservarán.',
+                'Sí, limpiar estudiante',
+                async () => {
+                    const proyectoConservado = momentosStore[momentoActual]?.proyecto || document.getElementById('inp-proyecto').value || '';
+                    momentosStore[momentoActual] = crearEstadoMomentoVacio(momentoActual, proyectoConservado);
+                    areasData = momentosStore[momentoActual].areasData;
+
                     apreciacionesSeleccionadasActivas = [];
                     sugerenciasSeleccionadasActivas = [];
+                    sexoActual = 'F';
+                    sexoFiltroSugerencia = 'F';
+                    actualizarBotonesFiltroSexoSugerencia();
 
-                    document.getElementById('inp-proyecto').value = '';
+                    document.getElementById('sel-alumno').value = '';
+                    document.getElementById('inp-alumno').value = '';
+                    document.getElementById('inp-grado').value = '';
+                    document.getElementById('inp-seccion').value = '';
+                    document.getElementById('inp-representante').value = '';
+                    const infoEl = document.getElementById('alumno-info-extra');
+                    if (infoEl) { infoEl.textContent = ''; infoEl.classList.add('hidden'); }
+
+                    document.getElementById('inp-proyecto').value = proyectoConservado;
                     document.getElementById('inp-apreciacion').value = '';
                     document.getElementById('inp-sugerencias').value = '';
                     document.getElementById('inp-habiles').value = '';
@@ -5304,9 +4356,12 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
 
                     renderChipsApreciaciones();
                     renderChipsSugerencias();
+                    renderSelectApreciaciones();
+                    renderSelectSugerencias();
                     renderAreasEditor();
                     updatePreview();
-                    showToast(`${momentoActual} limpiado.`);
+                    await guardarEnSupabase(false);
+                    showToast(`Boletín limpio (${momentoActual}). Proyecto e indicadores conservados.`);
                 }
             );
         }
@@ -5314,88 +4369,38 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
         function confirmarBorrarCacheNavegador(event) {
             if (event) event.preventDefault();
             abrirModalConfirmacion(
-                '¿Borrar lo último guardado en este navegador?',
-                'Esto eliminará la caché local de este navegador (localStorage y respaldo de sesión). Tus datos guardados en Supabase permanecerán intactos y podrás volver a consultarlos o sincronizarlos desde la nube.',
-                'Borrar Caché Local',
-                () => {
+                '¿Borrar caché local y recargar desde la nube?',
+                'Se eliminará la copia temporal guardada en este navegador (localStorage) y se descargarán nuevamente los datos guardados en la base de datos de la nube.',
+                'Sí, limpiar caché',
+                async () => {
                     try {
                         localStorage.removeItem(STORAGE_KEY);
                         localStorage.removeItem(ALUMNOS_STORAGE_KEY);
                         localStorage.removeItem(OPCIONES_STORAGE_KEY);
                         localStorage.removeItem(ASSETS_STORAGE_KEY);
                     } catch (e) {}
-                    try {
-                        if (typeof window.name === 'string' && window.name.startsWith(WINDOW_BACKUP_PREFIX)) {
-                            window.name = '';
-                        }
-                    } catch (e) {}
-
-                    alumnosLista = [];
-                    evaluacionesPorAlumnoMomento = {};
-                    bancosPorMomento = crearBancosInicialesPorMomento();
-                    momentosStore = {
-                        'I MOMENTO': crearEstadoMomentoVacio('I MOMENTO'),
-                        'II MOMENTO': crearEstadoMomentoVacio('II MOMENTO'),
-                        'III MOMENTO': crearEstadoMomentoVacio('III MOMENTO')
-                    };
-                    momentoActual = 'I MOMENTO';
-                    areasData = momentosStore['I MOMENTO'].areasData;
-                    apreciacionesSeleccionadasActivas = [];
-                    sugerenciasSeleccionadasActivas = [];
-                    sexoActual = 'F';
-                    sexoFiltroSugerencia = 'F';
-                    customAssetsCache = { secretaria: null, escudoDer: null, bandera: null, ilustracion: null };
-                    aplicarAssetsEnVista(DEFAULT_ASSETS);
-                    actualizarTamanoIlustracion(96, false);
-
-                    document.getElementById('inp-momento').value = 'I MOMENTO';
-                    document.getElementById('inp-proyecto').value = '';
-                    document.getElementById('sel-alumno').value = '';
-                    document.getElementById('inp-alumno').value = '';
-                    document.getElementById('inp-grado').value = '';
-                    document.getElementById('inp-seccion').value = '';
-                    document.getElementById('inp-representante').value = '';
-                    document.getElementById('inp-apreciacion').value = '';
-                    document.getElementById('inp-sugerencias').value = '';
-                    document.getElementById('inp-habiles').value = '';
-                    document.getElementById('inp-asistencia').value = '';
-                    document.getElementById('inp-inasistencia').value = '';
-                    document.getElementById('inp-porcentaje').value = '';
-                    const infoExtra = document.getElementById('alumno-info-extra');
-                    if (infoExtra) infoExtra.classList.add('hidden');
-
-                    renderSelectorAlumnos('');
-                    renderTablaAlumnosModal();
-                    actualizarBotonesMomentosUI();
-                    renderSelectApreciaciones();
-                    renderSelectSugerencias();
-                    renderChipsApreciaciones();
-                    renderChipsSugerencias();
-                    renderAreasEditor();
-                    updatePreview();
-                    showToast('Caché local de este navegador borrada.');
+                    window.name = '';
+                    showToast('Caché local eliminada. Recargando datos de la nube...');
+                    await cargarDesdeSupabase();
                 }
             );
         }
 
-        // =========================================================================
-        // CONSULTA DIRECTA A BASE DE DATOS (SOLO NUBE SUPABASE, SIN CACHÉ LOCAL)
-        // =========================================================================
-        let ultimaConsultaNubeAlumnos = [];
+        let alumnosUltimaConsultaNube = [];
 
-        function abrirModalConsultaNube(event = null) {
+        async function abrirModalConsultaNube(event) {
             if (event) event.preventDefault();
             const tablaActiva = obtenerTablaSupabaseActiva();
-            const h1 = document.getElementById('consulta-nube-nombre-tabla-header');
-            const h2 = document.getElementById('consulta-nube-nombre-tabla-lista');
-            if (h1) h1.textContent = `public.${tablaActiva}`;
-            if (h2) h2.textContent = `public.${tablaActiva}`;
+            const hTabla = document.getElementById('consulta-nube-nombre-tabla-header');
+            const lTabla = document.getElementById('consulta-nube-nombre-tabla-lista');
+            if (hTabla) hTabla.textContent = `public.${tablaActiva}`;
+            if (lTabla) lTabla.textContent = `public.${tablaActiva}`;
 
             const modal = document.getElementById('modal-consulta-nube');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             if (window.lucide) lucide.createIcons();
-            ejecutarConsultaDirectaNube();
+            await ejecutarConsultaDirectaNube();
         }
 
         function cerrarModalConsultaNube() {
@@ -5404,216 +4409,158 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.${tablaAlumnos} TO anon, au
             modal.classList.remove('flex');
         }
 
-        function extraerAlumnosDeContenidoNube(clave, contenido) {
-            const encontrados = [];
-            if (!contenido) return encontrados;
-
-            if (Array.isArray(contenido)) {
-                contenido.forEach((item, idx) => {
-                    if (item && (item.apellidos || item.nombres || item.repNombre || item.rep_nombre)) {
-                        encontrados.push({
-                            id: item.id || `nube-${clave}-${idx}`,
-                            apellidos: (item.apellidos || '').toString().toUpperCase(),
-                            nombres: (item.nombres || '').toString().toUpperCase(),
-                            sexo: item.sexo === 'M' ? 'M' : 'F',
-                            grado: (item.grado || MASTER_CONFIG_PREDETERMINADA.grado || '3').toString(),
-                            seccion: (item.seccion || MASTER_CONFIG_PREDETERMINADA.seccion || 'B').toString().toUpperCase(),
-                            repNombre: (item.repNombre || item.rep_nombre || '').toString().toUpperCase(),
-                            repCedula: (item.repCedula || item.rep_cedula || '').toString(),
-                            repTelefono: (item.repTelefono || item.rep_telefono || '').toString(),
-                            _claveOrigen: clave
-                        });
-                    }
-                });
-            } else if (typeof contenido === 'object') {
-                if (Array.isArray(contenido.alumnosLista)) {
-                    encontrados.push(...extraerAlumnosDeContenidoNube(`${clave}.alumnosLista`, contenido.alumnosLista));
-                }
-                if (Array.isArray(contenido.alumnos)) {
-                    encontrados.push(...extraerAlumnosDeContenidoNube(`${clave}.alumnos`, contenido.alumnos));
-                }
-            }
-            return encontrados;
-        }
-
         async function ejecutarConsultaDirectaNube() {
             const statusEl = document.getElementById('consulta-nube-status-texto');
-            const tbody = document.getElementById('tbody-consulta-nube-alumnos');
+            const tbodyAlu = document.getElementById('tbody-consulta-nube-alumnos');
             const filasResEl = document.getElementById('consulta-nube-filas-resumen');
             const totalAluEl = document.getElementById('consulta-nube-total-alumnos');
             const totalFilasEl = document.getElementById('consulta-nube-total-filas');
-            const btnAplicar = document.getElementById('btn-aplicar-alumnos-nube');
+            const btnImportar = document.getElementById('btn-aplicar-alumnos-nube');
             const rlsAyuda = document.getElementById('consulta-nube-rls-ayuda');
 
-            ultimaConsultaNubeAlumnos = [];
-            if (btnAplicar) btnAplicar.classList.add('hidden');
-            if (rlsAyuda) rlsAyuda.classList.add('hidden');
-
             if (!supabaseClient) {
-                if (statusEl) statusEl.innerHTML = '<span class="text-rose-700 font-bold">No se pudo inicializar el cliente de Supabase.</span>';
+                if (statusEl) statusEl.innerHTML = '<span class="text-rose-700 font-bold">Cliente Supabase no inicializado.</span>';
                 return;
             }
 
-            if (statusEl) statusEl.textContent = 'Consultando directamente la base de datos en la nube...';
-            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-slate-500">Consultando servidor Supabase...</td></tr>';
+            if (statusEl) statusEl.innerHTML = '<span class="text-blue-700 font-bold">Consultando directamente servidor Supabase (sin caché)...</span>';
+            if (tbodyAlu) tbodyAlu.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-500">Consultando base de datos en vivo...</td></tr>';
 
             try {
-                const { data: sessionData } = await supabaseClient.auth.getSession();
-                const uidActual = sessionData?.session?.user?.id || usuarioSupabaseActual?.id || 'sin-sesion';
+                if (!usuarioSupabaseActual) {
+                    const { data: sData } = await supabaseClient.auth.getSession();
+                    if (sData?.session?.user) {
+                        usuarioSupabaseActual = sData.session.user;
+                    } else {
+                        const { data: aData } = await supabaseClient.auth.signInAnonymously();
+                        if (aData?.user) usuarioSupabaseActual = aData.user;
+                    }
+                }
 
                 const tablaActiva = obtenerTablaSupabaseActiva();
-                const { data: rows, error } = await supabaseClient
+                const { data, error } = await supabaseClient
                     .from(tablaActiva)
                     .select('id, user_id, clave, contenido, actualizado_en')
-                    .order('actualizado_en', { ascending: false })
-                    .limit(100);
+                    .order('actualizado_en', { ascending: false });
 
                 if (error) {
                     if (statusEl) {
-                        statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error al consultar ${tablaActiva}:</span> ${error.message} (Código: ${error.code || 'N/A'})`;
+                        statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error HTTP Supabase:</span> ${error.message} (Código: ${error.code || 'N/A'})`;
                     }
-                    if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="py-5 text-center text-rose-600">Error de lectura en Supabase.</td></tr>';
+                    if (tbodyAlu) tbodyAlu.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-rose-600 font-semibold">${error.message}</td></tr>`;
                     return;
                 }
 
-                const listaFilas = Array.isArray(rows) ? rows : [];
-                if (totalFilasEl) totalFilasEl.textContent = listaFilas.length;
+                const filas = Array.isArray(data) ? data : [];
+                if (totalFilasEl) totalFilasEl.textContent = filas.length;
 
-                const mapaDeduplicado = new Map();
-                listaFilas.forEach(r => {
-                    const extraidos = extraerAlumnosDeContenidoNube(r.clave || 'sin_clave', r.contenido);
-                    extraidos.forEach(alu => {
-                        const llaveUnica = `${alu.apellidos}|${alu.nombres}|${alu.repCedula}`;
-                        if (!mapaDeduplicado.has(llaveUnica)) {
-                            mapaDeduplicado.set(llaveUnica, alu);
-                        }
-                    });
-                });
-
-                ultimaConsultaNubeAlumnos = Array.from(mapaDeduplicado.values());
-                if (totalAluEl) totalAluEl.textContent = ultimaConsultaNubeAlumnos.length;
-
-                if (statusEl) {
-                    const horaConsulta = new Date().toLocaleTimeString('es-VE');
-                    statusEl.innerHTML = `Conexión exitosa a <code class="font-mono font-bold text-blue-800">${SUPABASE_URL}</code> (${tablaActiva}) · <span class="text-slate-500">UID navegador: <code class="font-mono">${uidActual}</code></span> · <span class="text-emerald-700 font-bold">Hora: ${horaConsulta}</span>`;
-                }
-
-                if (listaFilas.length === 0 && rlsAyuda) {
-                    rlsAyuda.classList.remove('hidden');
+                if (filas.length === 0) {
+                    if (rlsAyuda) rlsAyuda.classList.remove('hidden');
+                    if (statusEl) {
+                        statusEl.innerHTML = `<span class="text-amber-800 font-bold">Conexión exitosa, pero Supabase devolvió 0 filas visibles en <code class="font-mono">public.${tablaActiva}</code>.</span>`;
+                    }
+                } else {
+                    if (rlsAyuda) rlsAyuda.classList.add('hidden');
+                    if (statusEl) {
+                        statusEl.innerHTML = `<span class="text-emerald-700 font-bold">✓ Respuesta directa recibida:</span> ${filas.length} fila(s) encontradas en <code class="font-mono">public.${tablaActiva}</code> (Sesión actual: <code class="font-mono">${usuarioSupabaseActual?.id || 'anon'}</code>).`;
+                    }
                 }
 
                 if (filasResEl) {
-                    if (listaFilas.length === 0) {
-                        filasResEl.innerHTML = `<p class="text-amber-800 font-medium">La consulta devolvió 0 filas en <strong>public.${tablaActiva}</strong> para este navegador.</p>`;
+                    if (filas.length === 0) {
+                        filasResEl.innerHTML = '<p class="text-slate-400 italic">No se recibieron filas desde Supabase.</p>';
                     } else {
-                        filasResEl.innerHTML = listaFilas.map(r => {
-                            const fechaFmt = r.actualizado_en ? new Date(r.actualizado_en).toLocaleString('es-VE') : '-';
-                            const cantAlu = extraerAlumnosDeContenidoNube(r.clave, r.contenido).length;
-                            const extraInfo = cantAlu > 0 ? ` · <strong>${cantAlu} alumno(s)</strong>` : '';
-                            return `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
-                                <span class="font-mono font-bold text-slate-800">${r.clave || '(sin clave)'}${extraInfo}</span>
-                                <span class="text-slate-500 text-[10.5px]">${fechaFmt}</span>
+                        filasResEl.innerHTML = filas.map(f => {
+                            const fechaFmt = f.actualizado_en ? new Date(f.actualizado_en).toLocaleString('es-VE') : '-';
+                            const cantItems = Array.isArray(f.contenido) ? `${f.contenido.length} registros` : 'objeto JSON';
+                            return `<div class="flex items-center justify-between gap-2 bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 flex-wrap">
+                                <span><strong class="font-mono text-blue-800">${f.clave}</strong> (${cantItems})</span>
+                                <span class="text-[10px] text-slate-500">User: <code class="font-mono">${(f.user_id || '').slice(0, 8)}...</code> · ${fechaFmt}</span>
                             </div>`;
                         }).join('');
                     }
                 }
 
-                if (tbody) {
-                    if (ultimaConsultaNubeAlumnos.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No se encontraron registros de alumnos en las filas devueltas por Supabase.</td></tr>';
-                    } else {
-                        tbody.innerHTML = '';
-                        ultimaConsultaNubeAlumnos.forEach((alu, idx) => {
+                const mapaAlumnos = new Map();
+                const filasAlumnos = filas.filter(f => typeof f.clave === 'string' && f.clave.startsWith('boletin_alumnos'));
+                filasAlumnos.forEach(f => {
+                    if (Array.isArray(f.contenido)) {
+                        f.contenido.forEach(alu => {
+                            if (alu && (alu.apellidos || alu.nombres)) {
+                                const llaveUnica = alu.id || `${alu.apellidos}_${alu.nombres}`.toUpperCase();
+                                if (!mapaAlumnos.has(llaveUnica)) {
+                                    mapaAlumnos.set(llaveUnica, {
+                                        ...alu,
+                                        sexo: alu.sexo === 'M' ? 'M' : 'F',
+                                        _origenClave: f.clave
+                                    });
+                                }
+                            }
+                        });
+                    }
+                });
+
+                alumnosUltimaConsultaNube = Array.from(mapaAlumnos.values());
+                if (totalAluEl) totalAluEl.textContent = alumnosUltimaConsultaNube.length;
+
+                if (alumnosUltimaConsultaNube.length > 0) {
+                    if (btnImportar) btnImportar.classList.remove('hidden');
+                    if (tbodyAlu) {
+                        tbodyAlu.innerHTML = '';
+                        alumnosUltimaConsultaNube.forEach((alu, i) => {
                             const tr = document.createElement('tr');
                             tr.className = 'hover:bg-blue-50/40';
-                            const sexoBadge = alu.sexo === 'M'
-                                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">M</span>'
-                                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800">F</span>';
                             tr.innerHTML = `
-                                <td class="py-2 px-2.5 text-center font-semibold text-slate-500">${idx + 1}</td>
-                                <td class="py-2 px-3 font-bold text-slate-900">${alu.apellidos}, ${alu.nombres}</td>
-                                <td class="py-2 px-2 text-center">${sexoBadge}</td>
-                                <td class="py-2 px-2 text-center font-semibold text-slate-700">${alu.grado}° "${alu.seccion}"</td>
-                                <td class="py-2 px-3 text-slate-700">${alu.repNombre || '-'}</td>
-                                <td class="py-2 px-3 font-mono text-[11px] text-blue-800">${alu._claveOrigen}</td>
+                                <td class="py-2 px-2.5 text-center font-bold text-slate-500">${i + 1}</td>
+                                <td class="py-2 px-3 font-bold text-slate-900">${(alu.apellidos || '').toUpperCase()}, ${(alu.nombres || '').toUpperCase()}</td>
+                                <td class="py-2 px-2 text-center font-bold">${alu.sexo}</td>
+                                <td class="py-2 px-2 text-center">${alu.grado || ''}° "${alu.seccion || ''}"</td>
+                                <td class="py-2 px-3">${alu.repNombre || '-'}</td>
+                                <td class="py-2 px-3 font-mono text-[10px] text-blue-700">${alu._origenClave || 'boletin_alumnos'}</td>
                             `;
-                            tbody.appendChild(tr);
+                            tbodyAlu.appendChild(tr);
                         });
-                        if (btnAplicar) btnAplicar.classList.remove('hidden');
+                    }
+                } else {
+                    if (btnImportar) btnImportar.classList.add('hidden');
+                    if (tbodyAlu) {
+                        tbodyAlu.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">No se encontraron registros de alumnos en la respuesta directa de la base de datos.</td></tr>';
                     }
                 }
             } catch (err) {
-                if (statusEl) {
-                    statusEl.innerHTML = `<span class="text-rose-700 font-bold">Error inesperado al consultar la nube:</span> ${err.message || err}`;
-                }
+                if (statusEl) statusEl.innerHTML = `<span class="text-rose-700 font-bold">Excepción de red:</span> ${err.message}`;
             }
         }
 
         function aplicarAlumnosDesdeConsultaNube() {
-            if (!Array.isArray(ultimaConsultaNubeAlumnos) || ultimaConsultaNubeAlumnos.length === 0) {
-                showToast('No hay alumnos recibidos desde la nube para importar.', 'error');
-                return;
-            }
-            alumnosLista = ultimaConsultaNubeAlumnos.map((a, i) => ({
-                id: a.id || `alu-nube-${Date.now()}-${i}`,
-                apellidos: a.apellidos,
-                nombres: a.nombres,
-                sexo: a.sexo === 'M' ? 'M' : 'F',
-                grado: a.grado,
-                seccion: a.seccion,
-                repNombre: a.repNombre,
-                repCedula: a.repCedula,
-                repTelefono: a.repTelefono
-            }));
-            renderSelectorAlumnos('');
+            if (!Array.isArray(alumnosUltimaConsultaNube) || alumnosUltimaConsultaNube.length === 0) return;
+            alumnosLista = alumnosUltimaConsultaNube.map(({ _origenClave, ...rest }) => rest);
+            guardarListaAlumnosStorage();
+            renderSelectorAlumnos(document.getElementById('sel-alumno').value);
             renderTablaAlumnosModal();
-            guardarLocal();
             cerrarModalConsultaNube();
-            showToast(`Se importaron ${alumnosLista.length} alumno(s) desde la base de datos.`);
+            showToast(`Se importaron ${alumnosLista.length} estudiantes directamente desde la base de datos.`);
         }
 
         function imprimirBoletin() {
-            guardarEvaluacionAlumnoActual();
-            document.body.classList.remove('printing-batch');
+            const previewCol = document.getElementById('preview-column');
+            if (previewCol && previewCol.classList.contains('hidden')) {
+                previewCol.classList.remove('hidden');
+            }
             window.print();
         }
 
-        // =========================================================================
-        // INICIALIZACIÓN
-        // =========================================================================
-        window.addEventListener('DOMContentLoaded', async () => {
-            if (window.lucide) lucide.createIcons();
-
+        document.addEventListener('DOMContentLoaded', () => {
             cargarConfigMasterStorage();
-
-            const docInputEl = document.getElementById('inp-docente');
-            const dirInputEl = document.getElementById('inp-director');
-            if (docInputEl && MASTER_CONFIG_PREDETERMINADA.docente) {
-                docInputEl.value = MASTER_CONFIG_PREDETERMINADA.docente;
-            }
-            if (dirInputEl && MASTER_CONFIG_PREDETERMINADA.director) {
-                dirInputEl.value = MASTER_CONFIG_PREDETERMINADA.director;
-            }
-            if (MASTER_CONFIG_PREDETERMINADA.grado) {
-                const mg = document.getElementById('alum-modal-grado');
-                if (mg) mg.value = MASTER_CONFIG_PREDETERMINADA.grado;
-            }
-            if (MASTER_CONFIG_PREDETERMINADA.seccion) {
-                const ms = document.getElementById('alum-modal-seccion');
-                if (ms) ms.value = MASTER_CONFIG_PREDETERMINADA.seccion;
-            }
-
-            if (!document.getElementById('inp-fecha').value) {
-                document.getElementById('inp-fecha').value = obtenerFechaLocalISO();
-            }
-
+            cargarAssetsCache();
+            cargarAlumnosGuardados();
+            cargarOpcionesPersonalizadas();
             cargarLocal();
+            establecerFechaZonaHorariaLocal();
             updatePreview();
             ajustarEscalaHojasResponsive();
-
-            await inicializarSesionSupabase();
-            updatePreview();
-            ajustarEscalaHojasResponsive();
+            if (window.lucide) lucide.createIcons();
+            inicializarSesionSupabase();
         });
     </script>
 </body>
